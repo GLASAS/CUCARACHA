@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> V0450 La Cucaracha Online</title>
+  <title>La Cucaracha Online</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -27,7 +27,7 @@
       color: var(--text);
       padding: 14px;
     }
-    .app { max-width: 1120px; margin: 0 auto; display: grid; gap: 14px; }
+    .app { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -60,6 +60,11 @@
       background: rgba(24, 201, 132, 0.18);
       border-color: var(--accent);
       color: #a7f3d0;
+    }
+    .turn-banner.locked {
+      background: rgba(225, 29, 72, 0.16);
+      border-color: rgba(225, 29, 72, 0.65);
+      color: #fecdd3;
     }
     .tray {
       background: radial-gradient(circle at 50% 35%, var(--felt), var(--felt-dark));
@@ -127,7 +132,7 @@
     .f5 { transform: rotateY(-90deg) translateZ(37px); }
     .f3 { transform: rotateX(90deg) translateZ(37px); }
     .f4 { transform: rotateX(-90deg) translateZ(37px); }
-    .status { font-size: 13px; color: #e7f8ef; text-align: center; max-width: 720px; }
+    .status { font-size: 13px; color: #e7f8ef; text-align: center; max-width: 680px; }
     .share-box {
       margin-top: 10px; padding: 10px 12px; border-radius: 12px;
       background: var(--panel-2); border: 1px dashed rgba(212, 175, 55, 0.55);
@@ -135,31 +140,51 @@
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
       word-break: break-all;
     }
-    .my-board-box { border: 2px solid var(--accent); border-radius: 16px; padding: 12px; background: var(--panel-2); }
-    .others-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-    .mini-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: grid; gap: 6px; }
-    .mini-card.active { border-color: var(--accent); }
+    .my-board-box {
+      position: relative;
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px;
+      background: var(--panel-2);
+    }
+    .my-board-box.locked-board .token-btn {
+      pointer-events: none;
+      opacity: 0.9;
+    }
     .board-stage {
       position: relative; width: 100%; aspect-ratio: 360 / 540;
       border-radius: 14px; overflow: hidden;
       box-shadow: inset 0 0 0 2px rgba(255,255,255,0.08), 0 10px 24px rgba(0,0,0,0.35);
       background: #d8ad78;
     }
-    .board-stage img.custom-art {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;
-    }
+    .board-stage img.custom-art,
     .board-stage svg.art-svg {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;
     }
     .token-btn {
       position: absolute; z-index: 2; transform: translate(-50%, -50%);
-      width: 30px; height: 30px; padding: 0; border-radius: 50%;
+      width: 32px; height: 32px; padding: 0; border-radius: 50%;
       background: #fffdf7; color: #1a1008; border: 3px solid #1e130b;
-      font-size: 14px; font-weight: 900; line-height: 1;
+      font-size: 15px; font-weight: 900; line-height: 1;
       box-shadow: 0 3px 7px rgba(0,0,0,0.38);
     }
-    .board-stage.compact .token-btn { width: 20px; height: 20px; font-size: 10px; border-width: 2px; }
     .token-btn.marked { background: #18c984; color: #052014; border-color: #052014; }
+    .scoreboard-compact {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .score-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .score-pill.active { border-color: var(--accent); }
     .log { max-height: 150px; overflow: auto; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.78);
@@ -193,13 +218,13 @@
           <option value="7">7 jugadores</option>
         </select>
         <select id="seatSelect">
-          <option value="0">Mi tablero: Jugador 1</option>
-          <option value="1">Mi tablero: Jugador 2</option>
-          <option value="2">Mi tablero: Jugador 3</option>
-          <option value="3">Mi tablero: Jugador 4</option>
-          <option value="4">Mi tablero: Jugador 5</option>
-          <option value="5">Mi tablero: Jugador 6</option>
-          <option value="6">Mi tablero: Jugador 7</option>
+          <option value="0">Mi cartón: Jugador 1</option>
+          <option value="1">Mi cartón: Jugador 2</option>
+          <option value="2">Mi cartón: Jugador 3</option>
+          <option value="3">Mi cartón: Jugador 4</option>
+          <option value="4">Mi cartón: Jugador 5</option>
+          <option value="5">Mi cartón: Jugador 6</option>
+          <option value="6">Mi cartón: Jugador 7</option>
         </select>
         <input id="myName" placeholder="Tu nombre" style="max-width:150px;" />
         <button type="button" class="primary" id="btnNewGame">Nueva partida</button>
@@ -207,7 +232,7 @@
         <button type="button" id="btnHost">Crear sala</button>
         <button type="button" id="btnJoin">Unirse</button>
         <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
-          <input type="checkbox" id="strictTurnLock" /> Bloquear turno ajeno
+          <input type="checkbox" id="strictTurnLock" checked /> Bloquear en turno ajeno
         </label>
         <button type="button" class="danger" id="btnClearSave">Limpiar</button>
       </div>
@@ -232,16 +257,12 @@
         <button type="button" class="primary" id="btnRoll">Lanzar dados</button>
         <button type="button" id="btnPass">Plantarse / Ceder turno</button>
       </div>
+      <div class="scoreboard-compact" id="scoreCompact"></div>
     </div>
 
     <div class="card">
-      <h3 style="margin:0 0 10px;" id="myBoardTitle">Tu Tablero</h3>
+      <h3 style="margin:0 0 10px;" id="myBoardTitle">Mi Cartón</h3>
       <div class="my-board-box" id="myBoardBox"></div>
-    </div>
-
-    <div class="card">
-      <h3 style="margin:0 0 10px;">Demás jugadores en la mesa</h3>
-      <div class="others-grid" id="othersGrid"></div>
     </div>
 
     <div class="card">
@@ -259,8 +280,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'cucaracha_peer_v6';
-    // Coordenadas (%) calibradas para 22 fichas: 14 de '1', 7 de '2' y 1 de '3'
+    const STORAGE_KEY = 'cucaracha_peer_v7';
     const SLOTS = [
       { id: '1_1', type: 1, x: 25, y: 31 }, { id: '1_2', type: 1, x: 75, y: 31 },
       { id: '1_3', type: 1, x: 18, y: 45 }, { id: '1_4', type: 1, x: 82, y: 45 },
@@ -275,53 +295,30 @@
       { id: '2_6', type: 2, x: 34, y: 30 }, { id: '2_7', type: 2, x: 66, y: 30 },
       { id: '3_1', type: 3, x: 50, y: 92 }
     ];
-
-    const CUSTOM_ART = {
-      cucaracha: 'assets/cucaracha.png',
-      mariquita: 'assets/mariquita.png'
-    };
-
+    const CUSTOM_ART = { cucaracha: 'assets/cucaracha.png', mariquita: 'assets/mariquita.png' };
     const FACE_ROT = {
-      1: 'rotateX(0deg) rotateY(0deg)',
-      2: 'rotateY(-90deg)',
-      3: 'rotateX(-90deg)',
-      4: 'rotateX(90deg)',
-      5: 'rotateY(90deg)',
-      6: 'rotateY(180deg)'
+      1: 'rotateX(0deg) rotateY(0deg)', 2: 'rotateY(-90deg)', 3: 'rotateX(-90deg)',
+      4: 'rotateX(90deg)', 5: 'rotateY(90deg)', 6: 'rotateY(180deg)'
     };
-
     const PIP_POS = {
-      1: [5], 2: [1, 9], 3: [1, 5, 9],
-      4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]
+      1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]
     };
 
     let state = null, peer = null, conns = [], isRolling = false, rollTimer = null, lastTurnNotified = -1;
     const $ = id => document.getElementById(id);
 
-    function createMarks() {
-      const m = {};
-      SLOTS.forEach(s => m[s.id] = false);
-      return m;
-    }
-
+    function createMarks() { const m = {}; SLOTS.forEach(s => m[s.id] = false); return m; }
     function createGame(count) {
-      const name = $('myName').value.trim();
-      const seat = Number($('seatSelect').value) || 0;
-      const theme = $('bugTheme').value || 'cucaracha';
+      const name = $('myName').value.trim(), seat = Number($('seatSelect').value) || 0, theme = $('bugTheme').value || 'cucaracha';
       return {
         theme,
-        players: Array.from({ length: count }, (_, i) => ({
-          id: i, name: i === seat && name ? name : `Jugador ${i + 1}`, marks: createMarks()
-        })),
-        turnIndex: 0, coca: 0,
-        dice: [1, 2, 3, 4, 5],
-        hidden: [false, false, false, false, false],
-        lockedOnes: [false, false, false, false, false],
+        players: Array.from({ length: count }, (_, i) => ({ id: i, name: i === seat && name ? name : `Jugador ${i + 1}`, marks: createMarks() })),
+        turnIndex: 0, coca: 0, dice: [1, 2, 3, 4, 5],
+        hidden: [false,false,false,false,false], lockedOnes: [false,false,false,false,false],
         firstRollInTurn: true, hasKeptInTurn: false, winnerId: null,
         logs: [`Partida creada con ${count} jugadores (${theme}).`]
       };
     }
-
     function normalizeState(parsed) {
       parsed.theme = parsed.theme === 'mariquita' ? 'mariquita' : 'cucaracha';
       parsed.players = parsed.players.map(p => ({ ...p, marks: { ...createMarks(), ...(p.marks || {}) } }));
@@ -330,13 +327,11 @@
       if (!Array.isArray(parsed.dice) || parsed.dice.length !== 5) parsed.dice = [1,2,3,4,5];
       return parsed;
     }
-
     function saveState(broadcast = true) {
       if (!state) return;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       if (broadcast) conns.forEach(c => { if (c && c.open) c.send({ type: 'SYNC', state, isRolling }); });
     }
-
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -346,20 +341,16 @@
         return normalizeState(parsed);
       } catch { return null; }
     }
-
     function countMarks(marks) {
       let c1 = 0, c2 = 0, c3 = 0;
       SLOTS.forEach(s => { if (marks[s.id]) { if (s.type===1) c1++; if (s.type===2) c2++; if (s.type===3) c3++; } });
       return { c1, c2, c3, total: c1 + c2 + c3 };
     }
-
     function markFirst(marks, type) {
       const slot = SLOTS.find(s => s.type === type && !marks[s.id]);
       if (!slot) return false;
-      marks[slot.id] = true;
-      return true;
+      marks[slot.id] = true; return true;
     }
-
     function applyOnes(player, ones) {
       if (ones <= 0) return null;
       if (ones >= 3) {
@@ -372,29 +363,22 @@
       } else if (markFirst(player.marks, 1)) return 'pata/costilla (1)';
       return null;
     }
-
     function resetDice() {
-      state.hidden = [false,false,false,false,false];
-      state.lockedOnes = [false,false,false,false,false];
+      state.hidden = [false,false,false,false,false]; state.lockedOnes = [false,false,false,false,false];
       state.firstRollInTurn = true; state.hasKeptInTurn = false;
     }
-
     function passTurn(msg) {
       if (msg) state.logs.unshift(msg);
       state.turnIndex = (state.turnIndex + 1) % state.players.length;
       resetDice();
     }
-
     function checkWinner() {
       for (const p of state.players) {
         if (countMarks(p.marks).total === SLOTS.length) {
-          state.winnerId = p.id;
-          state.logs.unshift(`🏆 ${p.name} completó su tablero.`);
-          break;
+          state.winnerId = p.id; state.logs.unshift(`🏆 ${p.name} completó su cartón.`); break;
         }
       }
     }
-
     function renderFace(num, cls) {
       const pips = PIP_POS[num].map(pos => {
         if (num === 1) return `<span class="pip one-big"></span>`;
@@ -403,7 +387,6 @@
       }).join('');
       return `<div class="face ${cls}">${pips}</div>`;
     }
-
     function renderDice() {
       $('diceStage').innerHTML = state.dice.map((val, i) => {
         const isHidden = !!state.hidden[i], isLocked = !!state.lockedOnes[i];
@@ -417,36 +400,29 @@
         `;
       }).join('');
     }
-
-    function renderBoardCard(player, compact = false) {
-      const st = countMarks(player.marks);
-      const isLady = state.theme === 'mariquita';
-      const artSrc = CUSTOM_ART[state.theme];
+    function renderBoardCard(player) {
+      const st = countMarks(player.marks), isLady = state.theme === 'mariquita';
       const tokens = SLOTS.map(s => {
         const marked = !!player.marks[s.id];
-        return `<button type="button" class="token-btn ${marked?'marked':''}" style="left:${s.x}%;top:${s.y}%;" data-player="${player.id}" data-slot="${s.id}">${marked?'✓':s.type}</button>`;
+        return `<button type="button" class="token-btn ${marked?'marked':''}" style="left:${s.x}%;top:${s.y}%;" data-slot="${s.id}">${marked?'✓':s.type}</button>`;
       }).join('');
-
       return `
         <div class="row" style="justify-content:space-between;margin-bottom:6px;">
           <strong>${player.name}</strong>
           <span style="font-size:12px;">${st.total}/22 (1s:${st.c1}/14 · 2s:${st.c2}/7 · 3:${st.c3}/1)</span>
         </div>
-        <div class="board-stage ${compact?'compact':''}">
-          <img class="custom-art" src="${artSrc}" alt="${state.theme}" onerror="this.remove()" />
+        <div class="board-stage">
+          <img class="custom-art" src="${CUSTOM_ART[state.theme]}" alt="${state.theme}" onerror="this.remove()" />
           <svg class="art-svg" viewBox="0 0 360 540">
             <defs>
               <linearGradient id="wood_${player.id}" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#ebd0a6"/><stop offset="50%" stop-color="#d8b07b"/><stop offset="100%" stop-color="#be8e56"/>
               </linearGradient>
               <radialGradient id="shell_${player.id}" cx="50%" cy="32%" r="65%">
-                <stop offset="0%" stop-color="${isLady?'#ff5978':'#ffad33'}"/>
-                <stop offset="58%" stop-color="${isLady?'#c90a2a':'#dc5816'}"/>
-                <stop offset="100%" stop-color="${isLady?'#4a0715':'#471509'}"/>
+                <stop offset="0%" stop-color="${isLady?'#ff5978':'#ffad33'}"/><stop offset="58%" stop-color="${isLady?'#c90a2a':'#dc5816'}"/><stop offset="100%" stop-color="${isLady?'#4a0715':'#471509'}"/>
               </radialGradient>
             </defs>
             <rect width="360" height="540" fill="url(#wood_${player.id})"/>
-            <!-- Antenas y brazos detallados tipo tablero -->
             <path d="M168 116 Q130 58 98 40" fill="none" stroke="#24140d" stroke-width="11" stroke-linecap="round"/>
             <path d="M192 116 Q230 58 262 40" fill="none" stroke="#24140d" stroke-width="11" stroke-linecap="round"/>
             <path d="M138 192 L90 168 L66 112" fill="none" stroke="#24140d" stroke-width="12" stroke-linejoin="round"/>
@@ -455,10 +431,8 @@
             <path d="M270 168 L295 245" fill="none" stroke="${isLady?'#ff758f':'#f2c94c'}" stroke-width="9" stroke-linecap="round"/>
             <path d="M132 325 L76 452 L112 518" fill="none" stroke="#24140d" stroke-width="15" stroke-linejoin="round"/>
             <path d="M228 325 L284 452 L248 518" fill="none" stroke="#24140d" stroke-width="15" stroke-linejoin="round"/>
-            <!-- Cuerpo -->
             <ellipse cx="180" cy="312" rx="74" ry="165" fill="url(#shell_${player.id})" stroke="#24140d" stroke-width="6"/>
             ${isLady ? '<line x1="180" y1="152" x2="180" y2="475" stroke="#1e100a" stroke-width="5"/>' : ''}
-            <!-- Cabeza y ojos expresivos -->
             <ellipse cx="180" cy="145" rx="46" ry="38" fill="${isLady?'#1f242d':'#df5b19'}" stroke="#24140d" stroke-width="5"/>
             <circle cx="160" cy="138" r="16" fill="#ffd60a" stroke="#24140d" stroke-width="3"/>
             <circle cx="200" cy="138" r="16" fill="#ffd60a" stroke="#24140d" stroke-width="3"/>
@@ -469,36 +443,33 @@
         </div>
       `;
     }
-
     function buildShareUrl(code) {
-      const seat = Number($('seatSelect').value) || 0;
-      const clean = encodeURIComponent(code || 'sala-demo');
+      const seat = Number($('seatSelect').value) || 0, clean = encodeURIComponent(code || 'sala-demo');
       if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-        const u = new URL(window.location.href);
-        u.searchParams.set('sala', code); u.searchParams.set('asiento', String(seat));
+        const u = new URL(window.location.href); u.searchParams.set('sala', code); u.searchParams.set('asiento', String(seat));
         return u.toString();
       }
-      return `https://GLASAS.github.io/la-cucaracha-online/?sala=${clean}&asiento=${seat}`;
+      return `https://glasas.github.io/CUCARACHA/?sala=${clean}&asiento=${seat}`;
     }
-
     function updateShareBox() {
       const code = $('roomCode').value.trim();
       if (!code) { $('shareLinkText').textContent = 'Escribe un código o pulsa "Crear sala" para generar el enlace.'; return; }
       const url = buildShareUrl(code);
       $('shareLinkText').textContent = `${url}${window.location.protocol==='file:'?' (Sube a GitHub Pages para abrirlo en otros celulares)':''}`;
     }
-
     function renderAll() {
       if (!state) return;
       $('bugTheme').value = state.theme || 'cucaracha';
-      $('myBoardTitle').textContent = state.theme === 'mariquita' ? 'Tu Mariquita' : 'Tu Cucaracha';
       const mySeat = Number($('seatSelect').value) % state.players.length;
+      const myPlayer = state.players[mySeat];
       const active = state.players[state.turnIndex] || state.players[0];
-      const inPlay = state.hidden.filter(h => !h).length;
-      const apartados = state.lockedOnes.filter(Boolean).length;
+      const inPlay = state.hidden.filter(h => !h).length, apartados = state.lockedOnes.filter(Boolean).length;
       const frozen = state.winnerId !== null;
-      const strictLock = $('strictTurnLock').checked && conns.some(c => c && c.open);
+      const isOnline = conns.some(c => c && c.open);
+      const strictLock = $('strictTurnLock').checked && (isOnline || mySeat !== state.turnIndex);
       const isMyTurn = !strictLock || state.turnIndex === mySeat;
+
+      $('myBoardTitle').textContent = state.theme === 'mariquita' ? `Mi Mariquita (${myPlayer.name})` : `Mi Cucaracha (${myPlayer.name})`;
 
       if (frozen) {
         const w = state.players.find(p => p.id === state.winnerId);
@@ -506,12 +477,12 @@
         $('turnBanner').textContent = `🏆 ¡Ganó ${w.name}! Mesa congelada.`;
       } else if (isMyTurn) {
         $('turnBanner').className = 'turn-banner my-turn';
-        $('turnBanner').textContent = `🎲 Turno de ${active.name} — ¡Listo para lanzar!`;
+        $('turnBanner').textContent = `🎲 ¡Es tu turno (${active.name})! Lanza los dados.`;
         if (lastTurnNotified !== state.turnIndex && navigator.vibrate) navigator.vibrate([120,60,120]);
         lastTurnNotified = state.turnIndex;
       } else {
-        $('turnBanner').className = 'turn-banner';
-        $('turnBanner').textContent = `⏳ Turno de ${active.name} — Observando dados en vivo.`;
+        $('turnBanner').className = 'turn-banner locked';
+        $('turnBanner').textContent = `🔒 Bloqueado: turno de ${active.name}. Espera tu turno.`;
         lastTurnNotified = -1;
       }
 
@@ -521,17 +492,19 @@
       $('btnRoll').disabled = frozen || isRolling || !isMyTurn;
       $('btnPass').disabled = frozen || isRolling || !state.hasKeptInTurn || !isMyTurn;
 
+      $('scoreCompact').innerHTML = state.players.map(p => {
+        const st = countMarks(p.marks);
+        return `<div class="score-pill ${p.id===state.turnIndex&&!frozen?'active':''}"><span>${p.name}${p.id===mySeat?' (Tú)':''}</span><strong>${st.total}/22</strong></div>`;
+      }).join('');
+
       renderDice();
-      $('myBoardBox').innerHTML = renderBoardCard(state.players[mySeat], false);
-      $('othersGrid').innerHTML = state.players.filter(p => p.id !== mySeat).map(p => `
-        <div class="mini-card ${p.id===state.turnIndex&&!frozen?'active':''}">${renderBoardCard(p, true)}</div>
-      `).join('');
+      $('myBoardBox').className = `my-board-box ${(!isMyTurn || frozen) ? 'locked-board' : ''}`;
+      $('myBoardBox').innerHTML = renderBoardCard(myPlayer);
 
       document.querySelectorAll('.token-btn').forEach(btn => {
         btn.onclick = () => {
-          if (state.winnerId !== null) return;
-          const p = state.players[Number(btn.dataset.player)];
-          p.marks[btn.dataset.slot] = !p.marks[btn.dataset.slot];
+          if (state.winnerId !== null || !isMyTurn) return;
+          myPlayer.marks[btn.dataset.slot] = !myPlayer.marks[btn.dataset.slot];
           checkWinner(); renderAll(); saveState();
         };
       });
@@ -544,7 +517,6 @@
       } else $('winModal').classList.remove('open');
       updateShareBox();
     }
-
     function rollDice() {
       if (!state || state.winnerId !== null || isRolling) return;
       clearTimeout(rollTimer);
@@ -577,7 +549,6 @@
         checkWinner(); renderAll(); saveState();
       }, 650);
     }
-
     function bindConn(conn) {
       conns.push(conn);
       const upd = () => { const n = conns.filter(c=>c&&c.open).length; $('connStatus').textContent = n?`Online (${n} conectado)`:'Conectando...'; };
@@ -604,7 +575,6 @@
       try { await navigator.clipboard.writeText(url); $('shareLinkText').textContent = `Copiado: ${url}`; }
       catch { $('shareLinkText').textContent = url; }
     };
-
     $('btnHost').onclick = () => {
       const code = $('roomCode').value.trim() || ('cuca-' + Math.random().toString(36).slice(2,7));
       $('roomCode').value = code;
@@ -615,7 +585,6 @@
       peer.on('error', () => { $('connStatus').textContent = 'Error P2P (Modo Local activo)'; });
       peer.on('connection', bindConn);
     };
-
     $('btnJoin').onclick = () => {
       const code = $('roomCode').value.trim();
       if (!code || typeof Peer === 'undefined') return;
