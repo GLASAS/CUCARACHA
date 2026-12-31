@@ -186,9 +186,6 @@
         <h2 style="margin:0;">La Cucaracha Online</h2>
         <span id="connStatus" style="font-size:12px;color:var(--accent);font-weight:700;">Sin conectar</span>
       </div>
-      <div class="row" style="margin-bottom:8px;">
-        <input id="apiUrl" placeholder="https://script.google.com/macros/s/AKfycbw7U1I27z9iyDUs8_504LS5twpJ0E1-uq5ouFb-chX7D0h75LpLhA9-oYZ28_Z7GaCl/exec" style="flex:1;min-width:240px;" />
-      </div>
       <div class="row">
         <select id="bugTheme">
           <option value="cucaracha">Diseño: Cucaracha</option>
@@ -209,7 +206,7 @@
         <button type="button" id="btnNewGame" disabled>Nueva partida</button>
       </div>
       <div class="share-box">
-        <span id="shareLinkText">Pega la URL de tu Apps Script y crea una sala para compartir el enlace.</span>
+        <span id="shareLinkText">Crea o escribe un código de sala para compartir el enlace.</span>
         <button type="button" class="gold" id="btnCopyLink" style="padding:6px 10px;font-size:12px;">Copiar link</button>
       </div>
     </div>
@@ -253,10 +250,9 @@
   </div>
 
   <script>
-    // Pega aquí tu URL /exec de Google Apps Script si quieres dejarla fija
-    const SCRIPT_URL = '';
+    // URL /exec fija de tu Google Apps Script para todos los jugadores
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw7U1I27z9iyDUs8_504LS5twpJ0E1-uq5ouFb-chX7D0h75LpLhA9-oYZ28_Z7GaCl/exec';
     const DEVICE_KEY = 'cucaracha_gas_device_v1';
-    const API_KEY = 'cucaracha_gas_url_v1';
 
     const SLOTS = [
       { id: '1_1', type: 1, x: 25, y: 31 }, { id: '1_2', type: 1, x: 75, y: 31 },
@@ -295,18 +291,8 @@
     let busy = false;
     let lastTurnNotified = -1;
 
-    function getApiUrl() {
-      return ($('apiUrl').value.trim() || SCRIPT_URL).trim();
-    }
-
     async function callApi(payload) {
-      const url = getApiUrl();
-      if (!url) {
-        $('connStatus').textContent = 'Falta URL /exec';
-        return null;
-      }
-      try { localStorage.setItem(API_KEY, url); } catch {}
-      const res = await fetch(url, {
+      const res = await fetch(SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
@@ -524,11 +510,6 @@
       catch { $('shareLinkText').textContent = url; }
     };
 
-    try {
-      const savedUrl = localStorage.getItem(API_KEY);
-      if (savedUrl) $('apiUrl').value = savedUrl;
-      else if (SCRIPT_URL) $('apiUrl').value = SCRIPT_URL;
-    } catch {}
     const params = new URLSearchParams(window.location.search);
     if (params.get('sala')) $('roomCode').value = params.get('sala').toUpperCase();
     renderAll();
