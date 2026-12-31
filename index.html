@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>V1740 La Cucaracha Online</title>
+  <title>La Cucaracha Online</title>
   <style>
     :root {
       --bg: #0b0f14;
@@ -46,7 +46,6 @@
     button { cursor: pointer; font-weight: 700; }
     button.primary { background: var(--accent); color: #052014; border: none; }
     button.gold { background: var(--gold); color: #1a1204; border: none; }
-    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 12px; padding: 6px 10px; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .mini-header {
       display: flex; justify-content: space-between; align-items: center;
@@ -180,30 +179,33 @@
     .secret-pill.active { border-color: var(--accent); }
     .log { max-height: 140px; overflow: auto; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.84);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
       display: none; place-items: center; z-index: 90; padding: 16px;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
       background: var(--panel); border: 3px solid var(--gold);
-      border-radius: 20px; padding: 28px; max-width: 440px; width: 100%; text-align: center;
+      border-radius: 20px; padding: 28px; max-width: 420px; width: 100%; text-align: center;
       box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+      animation: popIn 0.22s ease-out;
+    }
+    .modal.turn-modal { border-color: var(--accent); }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- Cabecera mínima visible para todos -->
     <div class="mini-header">
       <h2>La Cucaracha Online</h2>
       <span class="badge" id="connStatus">Sin conectar</span>
     </div>
 
-    <!-- PANEL DE ADMINISTRADOR (solo antes de unirse como invitado o siendo Host / Asiento 1) -->
     <div class="card" id="adminPanel">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
         <strong style="font-size:13px;color:var(--gold);">Panel Administrador / Sala</strong>
-        <button type="button" class="ghost" id="btnToggleAdmin" style="display:none;">Ocultar</button>
       </div>
       <div class="row">
         <select id="bugTheme">
@@ -216,7 +218,7 @@
           <option value="4">4 jugadores</option>
           <option value="5">5 jugadores</option>
           <option value="6">6 jugadores</option>
-          <option value="7">7 jugadores</option>
+          <option value="7" selected>7 jugadores</option>
         </select>
         <input id="myName" placeholder="Tu nombre" style="max-width:140px;" />
         <input id="roomCode" placeholder="Código de sala" style="max-width:140px;" />
@@ -230,7 +232,6 @@
       </div>
     </div>
 
-    <!-- PANEL RÁPIDO SOLO PARA INVITADOS (cuando entran con ?sala=...) -->
     <div class="card hidden" id="guestJoinPanel">
       <div class="row">
         <input id="guestName" placeholder="Escribe tu nombre" style="flex:1;min-width:150px;" />
@@ -240,7 +241,6 @@
 
     <div class="turn-banner locked" id="turnBanner">🔒 Crea o únete a una sala para jugar en línea.</div>
 
-    <!-- ÁREA DE DADOS (visible para todos) -->
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
         <div><strong id="turnLabel">Turno: -</strong> · <span id="diceInfo">5 dados</span></div>
@@ -257,22 +257,32 @@
       <div class="players-secret hidden" id="playersSecret"></div>
     </div>
 
-    <!-- CARTÓN SECRETO DEL JUGADOR (visible para todos) -->
     <div class="card">
       <h3 style="margin:0 0 10px;" id="myBoardTitle">Mi Cartón</h3>
       <div class="my-board-box locked-board" id="myBoardBox"></div>
     </div>
 
-    <!-- HISTORIAL (solo visible para el Administrador) -->
     <div class="card hidden" id="historyCard">
       <h3 style="margin:0 0 6px;">Historial (Admin)</h3>
       <div id="logList" class="log"></div>
     </div>
   </div>
 
+  <div class="modal-backdrop" id="turnModal">
+    <div class="modal turn-modal">
+      <div style="font-size:48px;margin-bottom:6px;">🎲</div>
+      <h2 style="margin:0 0 8px;color:var(--accent);">¡Es tu turno!</h2>
+      <p id="turnModalDesc" style="margin:0 0 18px;color:var(--text);">Prepara tus 5 dados y lanza.</p>
+      <div class="row" style="justify-content:center;">
+        <button type="button" class="primary" id="btnModalRoll">Lanzar dados</button>
+        <button type="button" id="btnCloseTurnModal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="winModal">
     <div class="modal">
-      <div style="font-size:44px;margin-bottom:6px;">🏆</div>
+      <div style="font-size:48px;margin-bottom:6px;">🏆</div>
       <h2 id="winTitle" style="margin:0 0 8px;color:var(--gold);">¡Ganador!</h2>
       <p style="margin:0 0 18px;color:var(--text);">Todos los jugadores han sido notificados.</p>
       <button type="button" class="primary" id="btnRestart">Nueva partida</button>
@@ -280,8 +290,7 @@
   </div>
 
   <script>
-    // URL /exec fija de tu Google Apps Script para todos los jugadores
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwWmdV3CLFcFkF8M4YOPCzbZua_dqd8tzDl8td2zaz-5HzT9HScb5d2U7QGkVs6vchW/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyisX-PB_ovDCEGOfQ4Ujj2J5vUZNM8H4xTrNDSNxtNgzeZCfn-BqM7EzKq-K6Dw8fK/exec';
     const DEVICE_KEY = 'cucaracha_gas_device_v1';
 
     const SLOTS = [
@@ -316,10 +325,8 @@
       } catch { return 'dev_' + Math.random().toString(36).slice(2, 10); }
     })();
 
-    let state = null;
-    let pollTimer = null;
-    let busy = false;
-    let lastTurnNotified = -1;
+    let state = null, pollTimer = null, busy = false;
+    let lastTurnSig = '';
 
     async function callApi(payload) {
       const nameVal = ($('myName').value.trim() || $('guestName').value.trim());
@@ -439,9 +446,7 @@
 
       applyRoleVisibility(isAdmin);
 
-      $('connStatus').textContent = isAdmin
-        ? `Admin · ${state.roomCode}`
-        : `Sala: ${state.roomCode} · J${mySeat + 1}`;
+      $('connStatus').textContent = isAdmin ? `Admin · ${state.roomCode}` : `Sala: ${state.roomCode} · J${mySeat + 1}`;
       $('bugTheme').value = state.theme;
       $('btnNewGame').disabled = !isAdmin;
       $('turnLabel').textContent = `Turno: ${active.name}`;
@@ -454,21 +459,28 @@
       $('btnPass').disabled = !isMyTurn || busy || !state.hasKeptInTurn;
 
       if (frozen) {
+        $('turnModal').classList.remove('open');
         $('turnBanner').className = 'turn-banner';
         $('turnBanner').textContent = `🏆 Ganador: ${state.winnerName}`;
         $('winTitle').textContent = `¡Ganó ${state.winnerName}!`;
         $('winModal').classList.add('open');
       } else {
         $('winModal').classList.remove('open');
+        const sig = `${state.roomCode}:${state.turnIndex}:${state.hasKeptInTurn ? '1' : '0'}`;
         if (isMyTurn) {
           $('turnBanner').className = 'turn-banner my-turn';
           $('turnBanner').textContent = `🎲 ¡Es tu turno (${active.name})!`;
-          if (lastTurnNotified !== state.turnIndex && navigator.vibrate) navigator.vibrate([120, 60, 120]);
-          lastTurnNotified = state.turnIndex;
+          if (lastTurnSig !== sig && !state.hasKeptInTurn) {
+            lastTurnSig = sig;
+            $('turnModalDesc').textContent = `${active.name}, tienes los 5 dados listos.`;
+            $('turnModal').classList.add('open');
+            if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+          }
         } else {
+          $('turnModal').classList.remove('open');
           $('turnBanner').className = 'turn-banner locked';
           $('turnBanner').textContent = `🔒 Bloqueado: turno de ${active.name}.`;
-          lastTurnNotified = -1;
+          lastTurnSig = '';
         }
       }
 
@@ -495,7 +507,6 @@
           busy = false;
         };
       });
-
       updateShareBox();
     }
 
@@ -519,6 +530,15 @@
       $('shareLinkText').textContent = url || 'Crea o escribe un código de sala para compartir el enlace.';
     }
 
+    async function doRoll() {
+      if (busy) return;
+      $('turnModal').classList.remove('open');
+      busy = true;
+      renderDice(true);
+      await callApi({ action: 'ROLL' });
+      busy = false;
+    }
+
     $('btnCreate').onclick = async () => {
       if (!$('roomCode').value.trim()) $('roomCode').value = 'CUCA-' + Math.random().toString(36).slice(2, 6).toUpperCase();
       busy = true;
@@ -540,19 +560,10 @@
       busy = false;
       if (ok) startPolling();
     };
-    $('btnRoll').onclick = async () => {
-      if (busy) return;
-      busy = true;
-      renderDice(true);
-      await callApi({ action: 'ROLL' });
-      busy = false;
-    };
-    $('btnPass').onclick = async () => {
-      if (busy) return;
-      busy = true;
-      await callApi({ action: 'PASS' });
-      busy = false;
-    };
+    $('btnRoll').onclick = doRoll;
+    $('btnModalRoll').onclick = doRoll;
+    $('btnCloseTurnModal').onclick = () => $('turnModal').classList.remove('open');
+    $('btnPass').onclick = async () => { if (!busy) { busy = true; await callApi({ action: 'PASS' }); busy = false; } };
     $('btnNewGame').onclick = async () => { busy = true; await callApi({ action: 'NEW_GAME' }); busy = false; };
     $('btnRestart').onclick = () => $('btnNewGame').click();
     $('bugTheme').onchange = () => { if (state && state.mySeat === 0) callApi({ action: 'THEME', theme: $('bugTheme').value }); };
@@ -564,12 +575,12 @@
       catch { $('shareLinkText').textContent = url; }
     };
 
-    // Si entra por enlace de invitación (?sala=...), oculta el panel de admin desde el inicio
     const params = new URLSearchParams(window.location.search);
     if (params.get('sala')) {
       $('roomCode').value = params.get('sala').toUpperCase();
       $('adminPanel').classList.add('hidden');
       $('guestJoinPanel').classList.remove('hidden');
+      $('turnBanner').textContent = 'Escribe tu nombre y pulsa "Entrar a la sala".';
       $('connStatus').textContent = `Sala ${$('roomCode').value}`;
     }
     renderAll();
