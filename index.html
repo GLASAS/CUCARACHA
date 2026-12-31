@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>V 1717 La Cucaracha Online</title>
+  <title>V1730 La Cucaracha Online</title>
   <style>
     :root {
       --bg: #0b0f14;
@@ -24,9 +24,10 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 14px;
+      padding: 12px;
     }
-    .app { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
+    .app { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+    .hidden { display: none !important; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -45,7 +46,18 @@
     button { cursor: pointer; font-weight: 700; }
     button.primary { background: var(--accent); color: #052014; border: none; }
     button.gold { background: var(--gold); color: #1a1204; border: none; }
+    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 12px; padding: 6px 10px; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .mini-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 4px 0;
+    }
+    .mini-header h2 { margin: 0; font-size: 18px; }
+    .badge {
+      font-size: 12px; color: var(--accent); font-weight: 700;
+      background: rgba(24,201,132,0.12); padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(24,201,132,0.35);
+    }
     .turn-banner {
       padding: 12px 14px;
       border-radius: 14px;
@@ -157,7 +169,7 @@
     }
     .token-btn.marked { background: #18c984; color: #052014; border-color: #052014; }
     .players-secret {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px; margin-top: 8px;
     }
     .secret-pill {
@@ -181,10 +193,17 @@
 </head>
 <body>
   <div class="app">
-    <div class="card">
+    <!-- Cabecera mínima visible para todos -->
+    <div class="mini-header">
+      <h2>La Cucaracha Online</h2>
+      <span class="badge" id="connStatus">Sin conectar</span>
+    </div>
+
+    <!-- PANEL DE ADMINISTRADOR (solo antes de unirse como invitado o siendo Host / Asiento 1) -->
+    <div class="card" id="adminPanel">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-        <h2 style="margin:0;">La Cucaracha Online</h2>
-        <span id="connStatus" style="font-size:12px;color:var(--accent);font-weight:700;">Sin conectar</span>
+        <strong style="font-size:13px;color:var(--gold);">Panel Administrador / Sala</strong>
+        <button type="button" class="ghost" id="btnToggleAdmin" style="display:none;">Ocultar</button>
       </div>
       <div class="row">
         <select id="bugTheme">
@@ -211,8 +230,17 @@
       </div>
     </div>
 
+    <!-- PANEL RÁPIDO SOLO PARA INVITADOS (cuando entran con ?sala=...) -->
+    <div class="card hidden" id="guestJoinPanel">
+      <div class="row">
+        <input id="guestName" placeholder="Escribe tu nombre" style="flex:1;min-width:150px;" />
+        <button type="button" class="primary" id="btnGuestJoin">Entrar a la sala</button>
+      </div>
+    </div>
+
     <div class="turn-banner locked" id="turnBanner">🔒 Crea o únete a una sala para jugar en línea.</div>
 
+    <!-- ÁREA DE DADOS (visible para todos) -->
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
         <div><strong id="turnLabel">Turno: -</strong> · <span id="diceInfo">5 dados</span></div>
@@ -226,16 +254,18 @@
         <button type="button" class="primary" id="btnRoll" disabled>Lanzar dados</button>
         <button type="button" id="btnPass" disabled>Plantarse / Ceder turno</button>
       </div>
-      <div class="players-secret" id="playersSecret"></div>
+      <div class="players-secret hidden" id="playersSecret"></div>
     </div>
 
+    <!-- CARTÓN SECRETO DEL JUGADOR (visible para todos) -->
     <div class="card">
-      <h3 style="margin:0 0 10px;" id="myBoardTitle">Mi Cartón (Secreto)</h3>
+      <h3 style="margin:0 0 10px;" id="myBoardTitle">Mi Cartón</h3>
       <div class="my-board-box locked-board" id="myBoardBox"></div>
     </div>
 
-    <div class="card">
-      <h3 style="margin:0 0 6px;">Historial</h3>
+    <!-- HISTORIAL (solo visible para el Administrador) -->
+    <div class="card hidden" id="historyCard">
+      <h3 style="margin:0 0 6px;">Historial (Admin)</h3>
       <div id="logList" class="log"></div>
     </div>
   </div>
@@ -292,6 +322,7 @@
     let lastTurnNotified = -1;
 
     async function callApi(payload) {
+      const nameVal = ($('myName').value.trim() || $('guestName').value.trim());
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -299,7 +330,7 @@
           ...payload,
           roomCode: ($('roomCode').value || '').trim().toUpperCase(),
           deviceId,
-          name: $('myName').value.trim()
+          name: nameVal
         })
       });
       const data = await res.json();
@@ -389,16 +420,30 @@
       `;
     }
 
+    function applyRoleVisibility(isAdmin) {
+      if (!state) return;
+      $('adminPanel').classList.toggle('hidden', !isAdmin);
+      $('guestJoinPanel').classList.add('hidden');
+      $('playersSecret').classList.toggle('hidden', !isAdmin);
+      $('historyCard').classList.toggle('hidden', !isAdmin);
+      $('btnRestart').classList.toggle('hidden', !isAdmin);
+    }
+
     function renderAll() {
       if (!state) { renderDice(false); renderBoard(); return; }
       const mySeat = state.mySeat;
+      const isAdmin = mySeat === 0;
       const active = state.roster[state.turnIndex] || { name: '-' };
       const frozen = state.winnerId !== null;
       const isMyTurn = !frozen && mySeat >= 0 && state.turnIndex === mySeat;
 
-      $('connStatus').textContent = `Sala: ${state.roomCode} · Asiento ${mySeat + 1}`;
+      applyRoleVisibility(isAdmin);
+
+      $('connStatus').textContent = isAdmin
+        ? `Admin · ${state.roomCode}`
+        : `Sala: ${state.roomCode} · J${mySeat + 1}`;
       $('bugTheme').value = state.theme;
-      $('btnNewGame').disabled = mySeat !== 0;
+      $('btnNewGame').disabled = !isAdmin;
       $('turnLabel').textContent = `Turno: ${active.name}`;
       const inPlay = state.hidden.filter(h => !h).length;
       const apartados = state.lockedOnes.filter(Boolean).length;
@@ -427,15 +472,18 @@
         }
       }
 
-      $('playersSecret').innerHTML = state.roster.map(p => `
-        <div class="secret-pill ${p.id === state.turnIndex && !frozen ? 'active' : ''}">
-          <span>${p.name}</span>
-          <strong>${p.id === mySeat ? 'Tú' : (p.occupied ? 'Conectado' : 'Libre')}</strong>
-        </div>
-      `).join('');
+      if (isAdmin) {
+        $('playersSecret').innerHTML = state.roster.map(p => `
+          <div class="secret-pill ${p.id === state.turnIndex && !frozen ? 'active' : ''}">
+            <span>${p.name}</span>
+            <strong>${p.id === mySeat ? 'Admin' : (p.occupied ? 'Conectado' : 'Libre')}</strong>
+          </div>
+        `).join('');
+        $('logList').innerHTML = state.logs.slice(0, 30).map(l => `<div>• ${l}</div>`).join('');
+      }
 
       renderDice(false);
-      $('myBoardTitle').textContent = state.theme === 'mariquita' ? 'Mi Mariquita (Secreta)' : 'Mi Cucaracha (Secreta)';
+      $('myBoardTitle').textContent = state.theme === 'mariquita' ? 'Mi Mariquita' : 'Mi Cucaracha';
       $('myBoardBox').className = `my-board-box ${!isMyTurn ? 'locked-board' : ''}`;
       renderBoard();
 
@@ -448,7 +496,6 @@
         };
       });
 
-      $('logList').innerHTML = state.logs.slice(0, 30).map(l => `<div>• ${l}</div>`).join('');
       updateShareBox();
     }
 
@@ -486,6 +533,13 @@
       busy = false;
       if (ok) startPolling();
     };
+    $('btnGuestJoin').onclick = async () => {
+      if (!$('guestName').value.trim()) { $('guestName').focus(); return; }
+      busy = true;
+      const ok = await callApi({ action: 'JOIN' });
+      busy = false;
+      if (ok) startPolling();
+    };
     $('btnRoll').onclick = async () => {
       if (busy) return;
       busy = true;
@@ -510,8 +564,14 @@
       catch { $('shareLinkText').textContent = url; }
     };
 
+    // Si entra por enlace de invitación (?sala=...), oculta el panel de admin desde el inicio
     const params = new URLSearchParams(window.location.search);
-    if (params.get('sala')) $('roomCode').value = params.get('sala').toUpperCase();
+    if (params.get('sala')) {
+      $('roomCode').value = params.get('sala').toUpperCase();
+      $('adminPanel').classList.add('hidden');
+      $('guestJoinPanel').classList.remove('hidden');
+      $('connStatus').textContent = `Sala ${$('roomCode').value}`;
+    }
     renderAll();
   </script>
 </body>
