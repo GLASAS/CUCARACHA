@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>La Cucaracha Online</title>
+  <title> V1700 La Cucaracha Online</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -79,16 +79,11 @@
       perspective: 900px;
     }
     .dice-stage {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      justify-content: center;
-      align-items: center;
-      min-height: 104px;
+      display: flex; flex-wrap: wrap; gap: 18px;
+      justify-content: center; align-items: center; min-height: 104px;
     }
     .die-wrap {
-      width: 74px; height: 102px;
-      perspective: 600px;
+      width: 74px; height: 102px; perspective: 600px;
       display: flex; flex-direction: column; align-items: center; gap: 6px;
     }
     .die-wrap.hidden-die { display: none; }
@@ -116,7 +111,7 @@
       background: linear-gradient(145deg, #ffffff, #e6e9ef);
       border-radius: 14px;
       box-shadow: inset 0 0 0 2px rgba(0,0,0,0.08), 0 6px 14px rgba(0,0,0,0.35);
-      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+      display: grid; grid-template-columns: repeat(3, 1fr); grid-rows: repeat(3, 1fr);
       padding: 10px; place-items: center; backface-visibility: hidden;
     }
     .pip { width: 12px; height: 12px; border-radius: 50%; background: #141821; }
@@ -141,16 +136,10 @@
       word-break: break-all;
     }
     .my-board-box {
-      position: relative;
-      border: 2px solid var(--accent);
-      border-radius: 16px;
-      padding: 12px;
-      background: var(--panel-2);
+      position: relative; border: 2px solid var(--accent);
+      border-radius: 16px; padding: 12px; background: var(--panel-2);
     }
-    .my-board-box.locked-board .token-btn {
-      pointer-events: none;
-      opacity: 0.9;
-    }
+    .my-board-box.locked-board .token-btn { pointer-events: none; opacity: 0.85; }
     .board-stage {
       position: relative; width: 100%; aspect-ratio: 360 / 540;
       border-radius: 14px; overflow: hidden;
@@ -169,31 +158,26 @@
       box-shadow: 0 3px 7px rgba(0,0,0,0.38);
     }
     .token-btn.marked { background: #18c984; color: #052014; border-color: #052014; }
-    .scoreboard-compact {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-      margin-top: 8px;
+    .players-secret {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px; margin-top: 8px;
     }
-    .score-pill {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
+    .secret-pill {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 12px;
+      display: flex; justify-content: space-between;
     }
-    .score-pill.active { border-color: var(--accent); }
-    .log { max-height: 150px; overflow: auto; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+    .secret-pill.active { border-color: var(--accent); }
+    .log { max-height: 140px; overflow: auto; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
-      display: none; place-items: center; z-index: 60; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      display: none; place-items: center; z-index: 90; padding: 16px;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
-      background: var(--panel); border: 2px solid var(--gold);
-      border-radius: 18px; padding: 24px; max-width: 420px; width: 100%; text-align: center;
+      background: var(--panel); border: 3px solid var(--gold);
+      border-radius: 20px; padding: 28px; max-width: 440px; width: 100%; text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
     }
   </style>
 </head>
@@ -202,7 +186,7 @@
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
         <h2 style="margin:0;">La Cucaracha Online</h2>
-        <span id="connStatus" style="font-size:12px;color:var(--accent);font-weight:700;">Modo Local / Mesa</span>
+        <span id="connStatus" style="font-size:12px;color:var(--accent);font-weight:700;">Modo Local</span>
       </div>
       <div class="row">
         <select id="bugTheme">
@@ -218,22 +202,19 @@
           <option value="7">7 jugadores</option>
         </select>
         <select id="seatSelect">
-          <option value="0">Mi cartón: Jugador 1</option>
-          <option value="1">Mi cartón: Jugador 2</option>
-          <option value="2">Mi cartón: Jugador 3</option>
-          <option value="3">Mi cartón: Jugador 4</option>
-          <option value="4">Mi cartón: Jugador 5</option>
-          <option value="5">Mi cartón: Jugador 6</option>
-          <option value="6">Mi cartón: Jugador 7</option>
+          <option value="0">Mi asiento: Jugador 1</option>
+          <option value="1">Mi asiento: Jugador 2</option>
+          <option value="2">Mi asiento: Jugador 3</option>
+          <option value="3">Mi asiento: Jugador 4</option>
+          <option value="4">Mi asiento: Jugador 5</option>
+          <option value="5">Mi asiento: Jugador 6</option>
+          <option value="6">Mi asiento: Jugador 7</option>
         </select>
-        <input id="myName" placeholder="Tu nombre" style="max-width:150px;" />
+        <input id="myName" placeholder="Tu nombre" style="max-width:140px;" />
         <button type="button" class="primary" id="btnNewGame">Nueva partida</button>
-        <input id="roomCode" placeholder="Código de sala" style="max-width:150px;" />
+        <input id="roomCode" placeholder="Código de sala" style="max-width:140px;" />
         <button type="button" id="btnHost">Crear sala</button>
         <button type="button" id="btnJoin">Unirse</button>
-        <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
-          <input type="checkbox" id="strictTurnLock" checked /> Bloquear en turno ajeno
-        </label>
         <button type="button" class="danger" id="btnClearSave">Limpiar</button>
       </div>
       <div class="share-box">
@@ -257,11 +238,11 @@
         <button type="button" class="primary" id="btnRoll">Lanzar dados</button>
         <button type="button" id="btnPass">Plantarse / Ceder turno</button>
       </div>
-      <div class="scoreboard-compact" id="scoreCompact"></div>
+      <div class="players-secret" id="playersSecret"></div>
     </div>
 
     <div class="card">
-      <h3 style="margin:0 0 10px;" id="myBoardTitle">Mi Cartón</h3>
+      <h3 style="margin:0 0 10px;" id="myBoardTitle">Mi Cartón (Secreto)</h3>
       <div class="my-board-box" id="myBoardBox"></div>
     </div>
 
@@ -273,14 +254,15 @@
 
   <div class="modal-backdrop" id="winModal">
     <div class="modal">
-      <h2 id="winTitle" style="margin-top:0;color:var(--gold);">¡Ganador!</h2>
-      <p>Todos los demás jugadores quedaron congelados.</p>
+      <div style="font-size:44px;margin-bottom:6px;">🏆</div>
+      <h2 id="winTitle" style="margin:0 0 8px;color:var(--gold);">¡Ganador!</h2>
+      <p id="winDesc" style="margin:0 0 18px;color:var(--text);">Partida congelada para todos los jugadores.</p>
       <button type="button" class="primary" id="btnRestart">Nueva partida</button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'cucaracha_peer_v7';
+    const STORAGE_KEY = 'cucaracha_auth_v1';
     const SLOTS = [
       { id: '1_1', type: 1, x: 25, y: 31 }, { id: '1_2', type: 1, x: 75, y: 31 },
       { id: '1_3', type: 1, x: 18, y: 45 }, { id: '1_4', type: 1, x: 82, y: 45 },
@@ -304,7 +286,8 @@
       1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]
     };
 
-    let state = null, peer = null, conns = [], isRolling = false, rollTimer = null, lastTurnNotified = -1;
+    let state = null, peer = null, conns = [], isHost = false, seatLocked = false;
+    let isRolling = false, rollTimer = null, lastTurnNotified = -1;
     const $ = id => document.getElementById(id);
 
     function createMarks() { const m = {}; SLOTS.forEach(s => m[s.id] = false); return m; }
@@ -312,11 +295,13 @@
       const name = $('myName').value.trim(), seat = Number($('seatSelect').value) || 0, theme = $('bugTheme').value || 'cucaracha';
       return {
         theme,
-        players: Array.from({ length: count }, (_, i) => ({ id: i, name: i === seat && name ? name : `Jugador ${i + 1}`, marks: createMarks() })),
+        players: Array.from({ length: count }, (_, i) => ({
+          id: i, name: i === seat && name ? name : `Jugador ${i + 1}`, marks: createMarks()
+        })),
         turnIndex: 0, coca: 0, dice: [1, 2, 3, 4, 5],
         hidden: [false,false,false,false,false], lockedOnes: [false,false,false,false,false],
-        firstRollInTurn: true, hasKeptInTurn: false, winnerId: null,
-        logs: [`Partida creada con ${count} jugadores (${theme}).`]
+        firstRollInTurn: true, hasKeptInTurn: false, winnerId: null, winnerName: null,
+        logs: [`Partida creada con ${count} jugadores.`]
       };
     }
     function normalizeState(parsed) {
@@ -327,10 +312,9 @@
       if (!Array.isArray(parsed.dice) || parsed.dice.length !== 5) parsed.dice = [1,2,3,4,5];
       return parsed;
     }
-    function saveState(broadcast = true) {
+    function saveState() {
       if (!state) return;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-      if (broadcast) conns.forEach(c => { if (c && c.open) c.send({ type: 'SYNC', state, isRolling }); });
     }
     function loadState() {
       try {
@@ -340,6 +324,10 @@
         if (!Array.isArray(parsed.players) || parsed.players.length < 2) return null;
         return normalizeState(parsed);
       } catch { return null; }
+    }
+    function broadcastState() {
+      saveState();
+      conns.forEach(c => { if (c && c.open) c.send({ type: 'SYNC', state, isRolling }); });
     }
     function countMarks(marks) {
       let c1 = 0, c2 = 0, c3 = 0;
@@ -375,10 +363,12 @@
     function checkWinner() {
       for (const p of state.players) {
         if (countMarks(p.marks).total === SLOTS.length) {
-          state.winnerId = p.id; state.logs.unshift(`🏆 ${p.name} completó su cartón.`); break;
+          state.winnerId = p.id; state.winnerName = p.name;
+          state.logs.unshift(`🏆 ${p.name} completó su cartón.`); break;
         }
       }
     }
+
     function renderFace(num, cls) {
       const pips = PIP_POS[num].map(pos => {
         if (num === 1) return `<span class="pip one-big"></span>`;
@@ -443,10 +433,12 @@
         </div>
       `;
     }
+
     function buildShareUrl(code) {
       const seat = Number($('seatSelect').value) || 0, clean = encodeURIComponent(code || 'sala-demo');
       if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-        const u = new URL(window.location.href); u.searchParams.set('sala', code); u.searchParams.set('asiento', String(seat));
+        const u = new URL(window.location.href);
+        u.searchParams.set('sala', code); u.searchParams.set('asiento', String(seat));
         return u.toString();
       }
       return `https://glasas.github.io/CUCARACHA/?sala=${clean}&asiento=${seat}`;
@@ -457,33 +449,43 @@
       const url = buildShareUrl(code);
       $('shareLinkText').textContent = `${url}${window.location.protocol==='file:'?' (Sube a GitHub Pages para abrirlo en otros celulares)':''}`;
     }
+
     function renderAll() {
       if (!state) return;
       $('bugTheme').value = state.theme || 'cucaracha';
+      $('seatSelect').disabled = seatLocked;
+
       const mySeat = Number($('seatSelect').value) % state.players.length;
       const myPlayer = state.players[mySeat];
       const active = state.players[state.turnIndex] || state.players[0];
       const inPlay = state.hidden.filter(h => !h).length, apartados = state.lockedOnes.filter(Boolean).length;
       const frozen = state.winnerId !== null;
-      const isOnline = conns.some(c => c && c.open);
-      const strictLock = $('strictTurnLock').checked && (isOnline || mySeat !== state.turnIndex);
-      const isMyTurn = !strictLock || state.turnIndex === mySeat;
+      const isOnline = conns.some(c => c && c.open) || isHost;
+      const isMyTurn = !frozen && (isOnline ? state.turnIndex === mySeat : true);
 
-      $('myBoardTitle').textContent = state.theme === 'mariquita' ? `Mi Mariquita (${myPlayer.name})` : `Mi Cucaracha (${myPlayer.name})`;
+      $('myBoardTitle').textContent = state.theme === 'mariquita'
+        ? `Mi Mariquita (${myPlayer.name} · Secreto)`
+        : `Mi Cucaracha (${myPlayer.name} · Secreto)`;
 
       if (frozen) {
-        const w = state.players.find(p => p.id === state.winnerId);
+        const winnerName = state.winnerName || (state.players.find(p => p.id === state.winnerId)?.name) || 'Jugador';
         $('turnBanner').className = 'turn-banner';
-        $('turnBanner').textContent = `🏆 ¡Ganó ${w.name}! Mesa congelada.`;
-      } else if (isMyTurn) {
-        $('turnBanner').className = 'turn-banner my-turn';
-        $('turnBanner').textContent = `🎲 ¡Es tu turno (${active.name})! Lanza los dados.`;
-        if (lastTurnNotified !== state.turnIndex && navigator.vibrate) navigator.vibrate([120,60,120]);
-        lastTurnNotified = state.turnIndex;
+        $('turnBanner').textContent = `🏆 Ganador: ${winnerName}. Mesa congelada.`;
+        $('winTitle').textContent = `¡Ganó ${winnerName}!`;
+        $('winDesc').textContent = `Todos los demás jugadores quedaron congelados.`;
+        $('winModal').classList.add('open');
       } else {
-        $('turnBanner').className = 'turn-banner locked';
-        $('turnBanner').textContent = `🔒 Bloqueado: turno de ${active.name}. Espera tu turno.`;
-        lastTurnNotified = -1;
+        $('winModal').classList.remove('open');
+        if (isMyTurn) {
+          $('turnBanner').className = 'turn-banner my-turn';
+          $('turnBanner').textContent = `🎲 ¡Es tu turno (${active.name})! Lanza los dados.`;
+          if (lastTurnNotified !== state.turnIndex && navigator.vibrate) navigator.vibrate([120,60,120]);
+          lastTurnNotified = state.turnIndex;
+        } else {
+          $('turnBanner').className = 'turn-banner locked';
+          $('turnBanner').textContent = `🔒 Bloqueado: turno de ${active.name}. Espera tu turno.`;
+          lastTurnNotified = -1;
+        }
       }
 
       $('turnLabel').textContent = `Turno: ${active.name}`;
@@ -491,33 +493,34 @@
       $('cocaLabel').textContent = state.coca;
       $('btnRoll').disabled = frozen || isRolling || !isMyTurn;
       $('btnPass').disabled = frozen || isRolling || !state.hasKeptInTurn || !isMyTurn;
+      $('btnNewGame').disabled = conns.some(c => c && c.open) && !isHost;
 
-      $('scoreCompact').innerHTML = state.players.map(p => {
-        const st = countMarks(p.marks);
-        return `<div class="score-pill ${p.id===state.turnIndex&&!frozen?'active':''}"><span>${p.name}${p.id===mySeat?' (Tú)':''}</span><strong>${st.total}/22</strong></div>`;
+      $('playersSecret').innerHTML = state.players.map(p => {
+        const tag = p.id === mySeat ? 'Tú' : 'En juego';
+        return `<div class="secret-pill ${p.id===state.turnIndex&&!frozen?'active':''}"><span>${p.name}</span><strong>${tag}</strong></div>`;
       }).join('');
 
       renderDice();
-      $('myBoardBox').className = `my-board-box ${(!isMyTurn || frozen) ? 'locked-board' : ''}`;
+      $('myBoardBox').className = `my-board-box ${!isMyTurn ? 'locked-board' : ''}`;
       $('myBoardBox').innerHTML = renderBoardCard(myPlayer);
 
       document.querySelectorAll('.token-btn').forEach(btn => {
         btn.onclick = () => {
-          if (state.winnerId !== null || !isMyTurn) return;
+          if (frozen || !isMyTurn) return;
+          if (!isHost && conns.some(c => c && c.open)) {
+            conns.forEach(c => c.open && c.send({ type: 'MARK_REQ', seat: mySeat, slotId: btn.dataset.slot }));
+            return;
+          }
           myPlayer.marks[btn.dataset.slot] = !myPlayer.marks[btn.dataset.slot];
-          checkWinner(); renderAll(); saveState();
+          checkWinner(); renderAll(); broadcastState();
         };
       });
 
       $('logList').innerHTML = state.logs.slice(0, 30).map(l => `<div>• ${l}</div>`).join('');
-      if (frozen) {
-        const w = state.players.find(p => p.id === state.winnerId);
-        $('winTitle').textContent = `¡Ganó ${w.name}!`;
-        $('winModal').classList.add('open');
-      } else $('winModal').classList.remove('open');
       updateShareBox();
     }
-    function rollDice() {
+
+    function executeRollHost() {
       if (!state || state.winnerId !== null || isRolling) return;
       clearTimeout(rollTimer);
       for (let i = 0; i < 5; i++) { if (state.lockedOnes[i]) { state.hidden[i] = true; state.lockedOnes[i] = false; } }
@@ -525,7 +528,7 @@
       isRolling = true;
       const active = state.players[state.turnIndex];
       for (let i = 0; i < 5; i++) { if (!state.hidden[i]) state.dice[i] = Math.floor(Math.random()*6)+1; }
-      renderAll(); saveState();
+      renderAll(); broadcastState();
 
       rollTimer = setTimeout(() => {
         isRolling = false;
@@ -533,39 +536,111 @@
         for (let i = 0; i < 5; i++) { if (!state.hidden[i] && state.dice[i] === 1) onesIdx.push(i); }
         const activeVals = state.dice.filter((_, i) => !state.hidden[i]);
         if (activeVals.length === 5 && activeVals.every(v => v === activeVals[0])) {
-          state.winnerId = active.id; state.logs.unshift(`🎲 ${active.name} sacó 5 dados iguales y gana.`);
-          renderAll(); saveState(); return;
+          state.winnerId = active.id; state.winnerName = active.name;
+          state.logs.unshift(`🎲 ${active.name} sacó 5 dados iguales y gana.`);
+          renderAll(); broadcastState(); return;
         }
         if (onesIdx.length === 0) {
           if (state.firstRollInTurn) { state.coca += 1; passTurn(`${active.name} no sacó 1 en el primer tiro: paga 1 a la coca y cede turno.`); }
           else passTurn(`${active.name} no sacó 1: se reinician los 5 dados y cede turno.`);
-          $('statusText').textContent = state.logs[0]; renderAll(); saveState(); return;
+          $('statusText').textContent = state.logs[0]; renderAll(); broadcastState(); return;
         }
         const marked = applyOnes(active, onesIdx.length);
         onesIdx.forEach(i => state.lockedOnes[i] = true);
         state.firstRollInTurn = false; state.hasKeptInTurn = true;
         state.logs.unshift(`${active.name} sacó ${onesIdx.length} uno(s) → tachó ${marked||'sin espacio'}. Se ocultan al volver a barajar.`);
         $('statusText').textContent = state.logs[0];
-        checkWinner(); renderAll(); saveState();
+        checkWinner(); renderAll(); broadcastState();
       }, 650);
     }
-    function bindConn(conn) {
-      conns.push(conn);
-      const upd = () => { const n = conns.filter(c=>c&&c.open).length; $('connStatus').textContent = n?`Online (${n} conectado)`:'Conectando...'; };
-      upd();
-      conn.on('open', () => { upd(); if (state) conn.send({ type:'SYNC', state, isRolling }); });
-      conn.on('close', upd);
-      conn.on('data', d => { if (d?.type==='SYNC' && d.state) { state = normalizeState(d.state); isRolling = !!d.isRolling; saveState(false); renderAll(); } });
+
+    function requestRoll() {
+      const mySeat = Number($('seatSelect').value) % state.players.length;
+      if (isHost || !conns.some(c => c && c.open)) {
+        if (conns.some(c => c && c.open) && state.turnIndex !== mySeat) return;
+        executeRollHost();
+      } else {
+        conns.forEach(c => c.open && c.send({ type: 'ROLL_REQ', seat: mySeat }));
+      }
     }
 
-    $('bugTheme').onchange = () => { if (!state) return; state.theme = $('bugTheme').value; renderAll(); saveState(); };
-    $('btnNewGame').onclick = () => { clearTimeout(rollTimer); isRolling = false; state = createGame(Number($('playerCount').value)); renderAll(); saveState(); };
+    function requestPass() {
+      const mySeat = Number($('seatSelect').value) % state.players.length;
+      if (isHost || !conns.some(c => c && c.open)) {
+        if (isRolling || state.winnerId !== null) return;
+        if (conns.some(c => c && c.open) && state.turnIndex !== mySeat) return;
+        passTurn(`${state.players[state.turnIndex].name} cedió el turno.`);
+        renderAll(); broadcastState();
+      } else {
+        conns.forEach(c => c.open && c.send({ type: 'PASS_REQ', seat: mySeat }));
+      }
+    }
+
+    function bindConn(conn) {
+      conns.push(conn);
+      const upd = () => {
+        const n = conns.filter(c => c && c.open).length;
+        $('connStatus').textContent = isHost ? `Host (${n} conectado)` : (n ? 'Conectado a Sala' : 'Conectando...');
+      };
+      upd();
+      conn.on('open', () => {
+        seatLocked = true;
+        upd();
+        if (isHost && state) conn.send({ type: 'SYNC', state, isRolling });
+        renderAll();
+      });
+      conn.on('close', upd);
+      conn.on('data', d => {
+        if (!d) return;
+        if (d.type === 'SYNC' && d.state) {
+          state = normalizeState(d.state);
+          isRolling = !!d.isRolling;
+          saveState();
+          renderAll();
+        } else if (isHost && state && state.winnerId === null && !isRolling) {
+          if (d.type === 'ROLL_REQ' && d.seat === state.turnIndex) executeRollHost();
+          if (d.type === 'PASS_REQ' && d.seat === state.turnIndex && state.hasKeptInTurn) {
+            passTurn(`${state.players[state.turnIndex].name} cedió el turno.`);
+            renderAll(); broadcastState();
+          }
+          if (d.type === 'MARK_REQ' && d.seat === state.turnIndex) {
+            const p = state.players[d.seat];
+            if (p && d.slotId) {
+              p.marks[d.slotId] = !p.marks[d.slotId];
+              checkWinner(); renderAll(); broadcastState();
+            }
+          }
+        }
+      });
+    }
+
+    $('bugTheme').onchange = () => {
+      if (!state) return;
+      state.theme = $('bugTheme').value;
+      renderAll();
+      if (isHost || !conns.some(c => c && c.open)) broadcastState();
+    };
+    $('btnNewGame').onclick = () => {
+      clearTimeout(rollTimer); isRolling = false; seatLocked = false;
+      state = createGame(Number($('playerCount').value));
+      renderAll(); broadcastState();
+    };
     $('btnRestart').onclick = () => $('btnNewGame').click();
-    $('btnRoll').onclick = rollDice;
-    $('btnPass').onclick = () => { if (!isRolling) { passTurn(`${state.players[state.turnIndex].name} cedió el turno.`); renderAll(); saveState(); } };
-    $('btnClearSave').onclick = () => { try { localStorage.removeItem(STORAGE_KEY); } catch {} $('btnNewGame').click(); };
-    $('seatSelect').onchange = renderAll;
-    $('strictTurnLock').onchange = renderAll;
+    $('btnRoll').onclick = requestRoll;
+    $('btnPass').onclick = requestPass;
+    $('btnClearSave').onclick = () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      seatLocked = false; state = createGame(Number($('playerCount').value));
+      renderAll(); broadcastState();
+    };
+    $('seatSelect').onchange = () => {
+      if (state && !seatLocked) {
+        const seat = Number($('seatSelect').value) % state.players.length;
+        const name = $('myName').value.trim();
+        if (name) state.players[seat].name = name;
+      }
+      renderAll();
+    };
     $('roomCode').oninput = updateShareBox;
 
     $('btnCopyLink').onclick = async () => {
@@ -575,27 +650,34 @@
       try { await navigator.clipboard.writeText(url); $('shareLinkText').textContent = `Copiado: ${url}`; }
       catch { $('shareLinkText').textContent = url; }
     };
+
     $('btnHost').onclick = () => {
       const code = $('roomCode').value.trim() || ('cuca-' + Math.random().toString(36).slice(2,7));
       $('roomCode').value = code;
-      if (typeof Peer === 'undefined') { $('connStatus').textContent = 'Sin PeerJS (Modo Local)'; updateShareBox(); return; }
+      if (typeof Peer === 'undefined') { $('connStatus').textContent = 'Sin PeerJS (Local)'; return; }
       if (peer) peer.destroy();
+      isHost = true; seatLocked = true; $('seatSelect').value = '0';
       peer = new Peer(code);
-      peer.on('open', id => { $('connStatus').textContent = `Sala: ${id}`; updateShareBox(); });
-      peer.on('error', () => { $('connStatus').textContent = 'Error P2P (Modo Local activo)'; });
+      peer.on('open', id => { $('connStatus').textContent = `Host: ${id}`; updateShareBox(); renderAll(); });
+      peer.on('error', () => { $('connStatus').textContent = 'Error P2P'; });
       peer.on('connection', bindConn);
     };
+
     $('btnJoin').onclick = () => {
       const code = $('roomCode').value.trim();
       if (!code || typeof Peer === 'undefined') return;
       if (peer) peer.destroy();
+      isHost = false; seatLocked = true;
       peer = new Peer();
       peer.on('open', () => { const c = peer.connect(code); bindConn(c); updateShareBox(); });
     };
 
     const params = new URLSearchParams(window.location.search);
     if (params.get('sala')) $('roomCode').value = params.get('sala');
-    if (params.get('asiento') !== null) { const s = Number(params.get('asiento')); if (s>=0 && s<=6) $('seatSelect').value = String(s); }
+    if (params.get('asiento') !== null) {
+      const s = Number(params.get('asiento'));
+      if (s >= 0 && s <= 6) $('seatSelect').value = String(s);
+    }
 
     state = loadState() || createGame(2);
     renderAll();
