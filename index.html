@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> V1339 La Cucaracha Online</title>
+  <title> V1343 La Cucaracha Online</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -45,6 +45,7 @@
     }
     button { cursor: pointer; font-weight: 700; }
     button.primary { background: var(--accent); color: #052014; border: none; }
+    button.gold { background: var(--gold); color: #1a1204; border: none; }
     button.danger { background: var(--danger); color: #fff; border: none; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .turn-banner {
@@ -66,7 +67,7 @@
       outline: 2px solid var(--gold);
       border-radius: 20px;
       padding: 18px;
-      min-height: 180px;
+      min-height: 190px;
       display: grid;
       gap: 14px;
       justify-items: center;
@@ -78,12 +79,33 @@
       gap: 18px;
       justify-content: center;
       align-items: center;
-      min-height: 92px;
+      min-height: 96px;
     }
-    .die-wrap { width: 72px; height: 72px; perspective: 600px; }
-    .die-wrap.hidden { display: none; }
+    .die-wrap {
+      width: 74px; height: 74px;
+      perspective: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .die-wrap.hidden-die { display: none; }
+    .die-wrap.fading-out { opacity: 0.25; transform: scale(0.84); }
+    .die-wrap.just-one .cube {
+      box-shadow: 0 0 0 4px var(--gold), 0 0 22px rgba(212, 175, 55, 0.85);
+      border-radius: 14px;
+    }
+    .die-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #191205;
+    }
     .cube {
-      width: 100%; height: 100%;
+      width: 74px; height: 74px;
       position: relative;
       transform-style: preserve-3d;
       transition: transform 0.65s cubic-bezier(0.2, 0.85, 0.25, 1);
@@ -107,18 +129,33 @@
     }
     .pip { width: 12px; height: 12px; border-radius: 50%; background: #141821; }
     .pip.one-big {
-      width: 30px; height: 30px;
+      width: 32px; height: 32px;
       background: radial-gradient(circle at 35% 35%, #ff4d6d, #be123c);
-      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.25), inset 0 2px 4px rgba(255,255,255,0.45);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.28), inset 0 2px 4px rgba(255,255,255,0.45);
       grid-column: 1 / -1; grid-row: 1 / -1;
     }
-    .f1 { transform: translateZ(36px); }
-    .f6 { transform: rotateY(180deg) translateZ(36px); }
-    .f2 { transform: rotateY(90deg) translateZ(36px); }
-    .f5 { transform: rotateY(-90deg) translateZ(36px); }
-    .f3 { transform: rotateX(90deg) translateZ(36px); }
-    .f4 { transform: rotateX(-90deg) translateZ(36px); }
-    .status { font-size: 13px; color: #e7f8ef; text-align: center; }
+    .f1 { transform: translateZ(37px); }
+    .f6 { transform: rotateY(180deg) translateZ(37px); }
+    .f2 { transform: rotateY(90deg) translateZ(37px); }
+    .f5 { transform: rotateY(-90deg) translateZ(37px); }
+    .f3 { transform: rotateX(90deg) translateZ(37px); }
+    .f4 { transform: rotateX(-90deg) translateZ(37px); }
+    .status { font-size: 13px; color: #e7f8ef; text-align: center; max-width: 680px; }
+    .share-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px dashed rgba(212, 175, 55, 0.55);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      word-break: break-all;
+    }
     .my-board-box {
       border: 2px solid var(--accent);
       border-radius: 16px;
@@ -159,7 +196,7 @@
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
         <h2 style="margin:0;">La Cucaracha Online</h2>
-        <span id="connStatus" style="font-size:12px;color:var(--accent);font-weight:700;">Local</span>
+        <span id="connStatus" style="font-size:12px;color:var(--accent);font-weight:700;">Modo Local / Mesa</span>
       </div>
       <div class="row">
         <select id="playerCount">
@@ -171,22 +208,28 @@
           <option value="7">7 jugadores</option>
         </select>
         <select id="seatSelect">
-          <option value="0">Mi asiento: Jugador 1</option>
-          <option value="1">Mi asiento: Jugador 2</option>
-          <option value="2">Mi asiento: Jugador 3</option>
-          <option value="3">Mi asiento: Jugador 4</option>
-          <option value="4">Mi asiento: Jugador 5</option>
-          <option value="5">Mi asiento: Jugador 6</option>
-          <option value="6">Mi asiento: Jugador 7</option>
+          <option value="0">Mi cucaracha: Jugador 1</option>
+          <option value="1">Mi cucaracha: Jugador 2</option>
+          <option value="2">Mi cucaracha: Jugador 3</option>
+          <option value="3">Mi cucaracha: Jugador 4</option>
+          <option value="4">Mi cucaracha: Jugador 5</option>
+          <option value="5">Mi cucaracha: Jugador 6</option>
+          <option value="6">Mi cucaracha: Jugador 7</option>
         </select>
-        <input id="myName" placeholder="Tu nombre" style="max-width:160px;" />
-        <button class="primary" id="btnNewGame">Nueva partida</button>
-        <input id="roomCode" placeholder="Código de sala" style="max-width:160px;" />
-        <button id="btnHost">Crear sala</button>
-        <button id="btnJoin">Unirse</button>
-        <button class="danger" id="btnClearSave">Limpiar</button>
+        <input id="myName" placeholder="Tu nombre" style="max-width:150px;" />
+        <button type="button" class="primary" id="btnNewGame">Nueva partida</button>
+        <input id="roomCode" placeholder="Código de sala" style="max-width:150px;" />
+        <button type="button" id="btnHost">Crear sala</button>
+        <button type="button" id="btnJoin">Unirse</button>
+        <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="strictTurnLock" /> Bloquear turno ajeno
+        </label>
+        <button type="button" class="danger" id="btnClearSave">Limpiar</button>
       </div>
-      <div id="shareLinkBox" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
+      <div class="share-box">
+        <span id="shareLinkText">Crea o escribe un código de sala para generar el enlace de invitación.</span>
+        <button type="button" class="gold" id="btnCopyLink" style="padding:6px 10px;font-size:12px;">Copiar link</button>
+      </div>
     </div>
 
     <div class="turn-banner" id="turnBanner">Esperando partida...</div>
@@ -198,11 +241,11 @@
       </div>
       <div class="tray">
         <div class="dice-stage" id="diceStage"></div>
-        <div class="status" id="statusText">Lanza los 5 dados. El 1 se oculta y sigue el turno.</div>
+        <div class="status" id="statusText">Lanza los 5 dados. Si sale 1 se muestra resaltado y luego se oculta para seguir con los restantes.</div>
       </div>
       <div class="row" style="margin-top:12px;">
-        <button class="primary" id="btnRoll" disabled>Lanzar dados</button>
-        <button id="btnPass" disabled>Plantarse / Ceder turno</button>
+        <button type="button" class="primary" id="btnRoll">Lanzar dados</button>
+        <button type="button" id="btnPass">Plantarse / Ceder turno</button>
       </div>
     </div>
 
@@ -226,12 +269,12 @@
     <div class="modal">
       <h2 id="winTitle" style="margin-top:0;color:var(--gold);">¡Ganador!</h2>
       <p>Todos los demás jugadores quedaron congelados.</p>
-      <button class="primary" id="btnRestart">Nueva partida</button>
+      <button type="button" class="primary" id="btnRestart">Nueva partida</button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'cucaracha_peer_v1';
+    const STORAGE_KEY = 'cucaracha_peer_v2';
     const SLOTS = [
       { id: '1_1', type: 1, x: 95, y: 150 }, { id: '1_2', type: 1, x: 265, y: 150 },
       { id: '1_3', type: 1, x: 82, y: 215 }, { id: '1_4', type: 1, x: 278, y: 215 },
@@ -269,7 +312,10 @@
     let peer = null;
     let conns = [];
     let isRolling = false;
-    let onlineMode = false;
+    let isRevealingOnes = false;
+    let highlightOnes = [false, false, false, false, false];
+    let fadingOnes = [false, false, false, false, false];
+    let rollTimer = null;
     let lastTurnNotified = -1;
 
     const $ = id => document.getElementById(id);
@@ -302,9 +348,20 @@
 
     function saveState(broadcast = true) {
       if (!state) return;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       if (broadcast) {
-        conns.forEach(c => { if (c.open) c.send({ type: 'SYNC', state, isRolling }); });
+        conns.forEach(c => {
+          if (c && c.open) {
+            c.send({
+              type: 'SYNC',
+              state,
+              isRolling,
+              isRevealingOnes,
+              highlightOnes,
+              fadingOnes
+            });
+          }
+        });
       }
     }
 
@@ -313,7 +370,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.players)) return null;
+        if (!Array.isArray(parsed.players) || parsed.players.length < 2) return null;
         parsed.players = parsed.players.map(p => ({ ...p, marks: { ...createMarks(), ...(p.marks || {}) } }));
         return parsed;
       } catch { return null; }
@@ -355,6 +412,8 @@
 
     function resetDice() {
       state.hidden = [false, false, false, false, false];
+      highlightOnes = [false, false, false, false, false];
+      fadingOnes = [false, false, false, false, false];
       state.firstRollInTurn = true;
       state.hasKeptInTurn = false;
     }
@@ -385,18 +444,25 @@
     }
 
     function renderDice() {
-      $('diceStage').innerHTML = state.dice.map((val, i) => `
-        <div class="die-wrap ${state.hidden[i] ? 'hidden' : ''}">
-          <div class="cube ${isRolling && !state.hidden[i] ? 'rolling' : ''}" style="transform:${FACE_ROT[val] || FACE_ROT[1]};">
-            ${renderFace(1, 'f1')}
-            ${renderFace(6, 'f6')}
-            ${renderFace(2, 'f2')}
-            ${renderFace(5, 'f5')}
-            ${renderFace(3, 'f3')}
-            ${renderFace(4, 'f4')}
+      $('diceStage').innerHTML = state.dice.map((val, i) => {
+        const isHidden = !!state.hidden[i];
+        const isOne = !!highlightOnes[i];
+        const isFading = !!fadingOnes[i];
+        const rollingNow = isRolling && !isHidden;
+        return `
+          <div class="die-wrap ${isHidden ? 'hidden-die' : ''} ${isOne ? 'just-one' : ''} ${isFading ? 'fading-out' : ''}">
+            <div class="cube ${rollingNow ? 'rolling' : ''}" style="transform:${FACE_ROT[val] || FACE_ROT[1]};">
+              ${renderFace(1, 'f1')}
+              ${renderFace(6, 'f6')}
+              ${renderFace(2, 'f2')}
+              ${renderFace(5, 'f5')}
+              ${renderFace(3, 'f3')}
+              ${renderFace(4, 'f4')}
+            </div>
+            ${isOne ? '<span class="die-tag">1 APARTADO</span>' : ''}
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderBoardSvg(player, maxH = 380) {
@@ -422,21 +488,50 @@
       `;
     }
 
+    function buildShareUrl(code) {
+      const seat = Number($('seatSelect').value) || 0;
+      const cleanCode = encodeURIComponent(code || 'sala-demo');
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        const u = new URL(window.location.href);
+        u.searchParams.set('sala', code);
+        u.searchParams.set('asiento', String(seat));
+        return u.toString();
+      }
+      return `https://GLASAS.github.io/la-cucaracha-online/?sala=${cleanCode}&asiento=${seat}`;
+    }
+
+    function updateShareBox() {
+      const code = $('roomCode').value.trim();
+      if (!code) {
+        $('shareLinkText').textContent = 'Escribe un código o pulsa "Crear sala" para generar el enlace.';
+        return;
+      }
+      const url = buildShareUrl(code);
+      const localWarning = (window.location.protocol === 'file:') ? ' (Sube a GitHub Pages para abrirlo en otros celulares)' : '';
+      $('shareLinkText').textContent = `${url}${localWarning}`;
+    }
+
     function renderAll() {
       if (!state) return;
       const mySeat = Number($('seatSelect').value) % state.players.length;
-      const active = state.players[state.turnIndex];
+      const active = state.players[state.turnIndex] || state.players[0];
       const inPlay = state.hidden.filter(h => !h).length;
       const frozen = state.winnerId !== null;
-      const isMyTurn = !onlineMode || state.turnIndex === mySeat;
+      const hasPeerLink = conns.some(c => c && c.open);
+      const strictLock = $('strictTurnLock').checked && hasPeerLink;
+      const isMyTurn = !strictLock || state.turnIndex === mySeat;
+      const busy = frozen || isRolling || isRevealingOnes;
 
       if (frozen) {
         const w = state.players.find(p => p.id === state.winnerId);
         $('turnBanner').className = 'turn-banner';
         $('turnBanner').textContent = `🏆 ¡Ganó ${w.name}! Mesa congelada.`;
+      } else if (isRevealingOnes) {
+        $('turnBanner').className = 'turn-banner my-turn';
+        $('turnBanner').textContent = `✨ Resultado visible: revisa los 1 apartados antes de ocultar...`;
       } else if (isMyTurn) {
         $('turnBanner').className = 'turn-banner my-turn';
-        $('turnBanner').textContent = `🎲 ¡ES TU TURNO (${active.name})! Lanza los dados.`;
+        $('turnBanner').textContent = `🎲 Turno de ${active.name} — ¡Listo para lanzar!`;
         if (lastTurnNotified !== state.turnIndex && navigator.vibrate) navigator.vibrate([120, 60, 120]);
         lastTurnNotified = state.turnIndex;
       } else {
@@ -448,8 +543,8 @@
       $('turnLabel').textContent = `Turno: ${active.name}`;
       $('diceInfo').textContent = `${inPlay} dado(s) en juego`;
       $('cocaLabel').textContent = state.coca;
-      $('btnRoll').disabled = frozen || isRolling || !isMyTurn;
-      $('btnPass').disabled = frozen || isRolling || !state.hasKeptInTurn || !isMyTurn;
+      $('btnRoll').disabled = busy || !isMyTurn;
+      $('btnPass').disabled = busy || !state.hasKeptInTurn || !isMyTurn;
 
       renderDice();
       $('myBoardBox').innerHTML = renderBoardSvg(state.players[mySeat], 410);
@@ -480,20 +575,25 @@
       } else {
         $('winModal').classList.remove('open');
       }
+      updateShareBox();
     }
 
     function rollDice() {
-      if (!state || state.winnerId !== null || isRolling) return;
+      if (!state || state.winnerId !== null || isRolling || isRevealingOnes) return;
+      clearTimeout(rollTimer);
       isRolling = true;
-      const active = state.players[state.turnIndex];
+      highlightOnes = [false, false, false, false, false];
+      fadingOnes = [false, false, false, false, false];
 
+      const active = state.players[state.turnIndex];
       for (let i = 0; i < 5; i++) {
         if (!state.hidden[i]) state.dice[i] = Math.floor(Math.random() * 6) + 1;
       }
       renderAll();
       saveState();
 
-      setTimeout(() => {
+      rollTimer = setTimeout(() => {
+        isRolling = false;
         const onesIdx = [];
         for (let i = 0; i < 5; i++) {
           if (!state.hidden[i] && state.dice[i] === 1) onesIdx.push(i);
@@ -503,7 +603,6 @@
         if (activeVals.length === 5 && activeVals.every(v => v === activeVals[0])) {
           state.winnerId = active.id;
           state.logs.unshift(`🎲 ${active.name} sacó 5 dados iguales y gana.`);
-          isRolling = false;
           renderAll();
           saveState();
           return;
@@ -517,78 +616,128 @@
             passTurn(`${active.name} no sacó 1: se reinician los 5 dados y cede turno.`);
           }
           $('statusText').textContent = state.logs[0];
-        } else {
-          const marked = applyOnes(active, onesIdx.length);
-          onesIdx.forEach(i => state.hidden[i] = true);
-          state.firstRollInTurn = false;
-          state.hasKeptInTurn = true;
-          state.logs.unshift(`${active.name} sacó ${onesIdx.length} uno(s) → tachó ${marked || 'sin espacio'} y oculta dado(s).`);
-          $('statusText').textContent = state.logs[0];
-          if (state.hidden.every(Boolean)) {
-            resetDice();
-            state.logs.unshift(`${active.name} ocultó los 5 dados: ¡repite con 5 dados!`);
-          }
-          checkWinner();
+          renderAll();
+          saveState();
+          return;
         }
-        isRolling = false;
+
+        // Fase 1: mostrar el resultado con los 1 resaltados antes de ocultarlos
+        const marked = applyOnes(active, onesIdx.length);
+        onesIdx.forEach(i => { highlightOnes[i] = true; });
+        state.firstRollInTurn = false;
+        state.hasKeptInTurn = true;
+        isRevealingOnes = true;
+        state.logs.unshift(`${active.name} sacó ${onesIdx.length} uno(s) → tachó ${marked || 'sin espacio'}.`);
+        $('statusText').textContent = `${state.logs[0]} Ocultando dado(s) en un momento...`;
         renderAll();
         saveState();
-      }, 680);
+
+        // Fase 2: atenuar y ocultar los 1 para continuar con los dados restantes
+        rollTimer = setTimeout(() => {
+          onesIdx.forEach(i => { fadingOnes[i] = true; });
+          renderAll();
+          saveState();
+
+          rollTimer = setTimeout(() => {
+            onesIdx.forEach(i => {
+              state.hidden[i] = true;
+              highlightOnes[i] = false;
+              fadingOnes[i] = false;
+            });
+            isRevealingOnes = false;
+            if (state.hidden.every(Boolean)) {
+              resetDice();
+              state.logs.unshift(`${active.name} ocultó los 5 dados: ¡repite con 5 dados!`);
+            }
+            checkWinner();
+            $('statusText').textContent = state.logs[0];
+            renderAll();
+            saveState();
+          }, 420);
+        }, 1250);
+      }, 650);
     }
 
     function bindConn(conn) {
-      onlineMode = true;
       conns.push(conn);
-      $('connStatus').textContent = `Online (${conns.length} enlace)`;
+      const updateConnText = () => {
+        const openCount = conns.filter(c => c && c.open).length;
+        $('connStatus').textContent = openCount ? `Online (${openCount} conectado)` : 'Conectando...';
+      };
+      updateConnText();
       conn.on('open', () => {
-        if (state) conn.send({ type: 'SYNC', state, isRolling });
+        updateConnText();
+        if (state) conn.send({ type: 'SYNC', state, isRolling, isRevealingOnes, highlightOnes, fadingOnes });
       });
+      conn.on('close', updateConnText);
       conn.on('data', data => {
         if (data?.type === 'SYNC' && data.state) {
           state = data.state;
           isRolling = !!data.isRolling;
+          isRevealingOnes = !!data.isRevealingOnes;
+          highlightOnes = Array.isArray(data.highlightOnes) ? data.highlightOnes : [false, false, false, false, false];
+          fadingOnes = Array.isArray(data.fadingOnes) ? data.fadingOnes : [false, false, false, false, false];
           saveState(false);
           renderAll();
         }
       });
     }
 
-    function updateShareLink(code) {
-      const url = new URL(window.location.href);
-      url.searchParams.set('sala', code);
-      $('shareLinkBox').textContent = `Comparte este enlace (y el código "${code}"): ${url.toString()}`;
-    }
-
     $('btnNewGame').onclick = () => {
+      clearTimeout(rollTimer);
+      isRolling = false;
+      isRevealingOnes = false;
+      highlightOnes = [false, false, false, false, false];
+      fadingOnes = [false, false, false, false, false];
       state = createGame(Number($('playerCount').value));
+      $('statusText').textContent = 'Nueva partida lista: lanza los 5 dados.';
       renderAll();
       saveState();
     };
-    $('btnRestart').onclick = () => {
-      state = createGame(state ? state.players.length : 2);
-      renderAll();
-      saveState();
-    };
+    $('btnRestart').onclick = () => $('btnNewGame').click();
     $('btnRoll').onclick = rollDice;
     $('btnPass').onclick = () => {
+      if (isRolling || isRevealingOnes) return;
       passTurn(`${state.players[state.turnIndex].name} cedió el turno.`);
       renderAll();
       saveState();
     };
     $('btnClearSave').onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      state = createGame(Number($('playerCount').value));
-      renderAll();
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      $('btnNewGame').click();
     };
     $('seatSelect').onchange = () => renderAll();
+    $('strictTurnLock').onchange = () => renderAll();
+    $('roomCode').oninput = updateShareBox;
+
+    $('btnCopyLink').onclick = async () => {
+      const code = $('roomCode').value.trim() || ('cuca-' + Math.random().toString(36).slice(2, 7));
+      $('roomCode').value = code;
+      const url = buildShareUrl(code);
+      try {
+        await navigator.clipboard.writeText(url);
+        $('shareLinkText').textContent = `Copiado: ${url}`;
+      } catch {
+        $('shareLinkText').textContent = url;
+      }
+    };
 
     $('btnHost').onclick = () => {
       const code = $('roomCode').value.trim() || ('cuca-' + Math.random().toString(36).slice(2, 7));
       $('roomCode').value = code;
+      if (typeof Peer === 'undefined') {
+        $('connStatus').textContent = 'Sin PeerJS (Modo Local)';
+        updateShareBox();
+        return;
+      }
+      if (peer) peer.destroy();
       peer = new Peer(code);
       peer.on('open', id => {
         $('connStatus').textContent = `Sala: ${id}`;
-        updateShareLink(id);
+        updateShareBox();
+      });
+      peer.on('error', () => {
+        $('connStatus').textContent = 'Error P2P (Modo Local activo)';
       });
       peer.on('connection', bindConn);
     };
@@ -596,16 +745,25 @@
     $('btnJoin').onclick = () => {
       const code = $('roomCode').value.trim();
       if (!code) return;
+      if (typeof Peer === 'undefined') {
+        $('connStatus').textContent = 'Sin PeerJS (Modo Local)';
+        return;
+      }
+      if (peer) peer.destroy();
       peer = new Peer();
       peer.on('open', () => {
         const conn = peer.connect(code);
         bindConn(conn);
-        updateShareLink(code);
+        updateShareBox();
       });
     };
 
     const params = new URLSearchParams(window.location.search);
     if (params.get('sala')) $('roomCode').value = params.get('sala');
+    if (params.get('asiento') !== null) {
+      const s = Number(params.get('asiento'));
+      if (s >= 0 && s <= 6) $('seatSelect').value = String(s);
+    }
 
     state = loadState() || createGame(2);
     renderAll();
