@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>La Cucaracha Online — Mesa Multi-Tablero</title>
+  <title>La Cucaracha Online</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -16,7 +16,7 @@
       --felt-dark: #063823;
       --gold: #d4af37;
       --accent: #18c984;
-      --danger: #e05252;
+      --danger: #e11d48;
       --border: rgba(255,255,255,0.12);
     }
     * { box-sizing: border-box; }
@@ -25,113 +25,141 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding: 14px;
     }
-    .app { max-width: 1160px; margin: 0 auto; display: grid; gap: 16px; }
+    .app { max-width: 1120px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
+      padding: 14px;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input, select, button {
       border-radius: 10px;
       border: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 10px 12px;
       font-size: 14px;
       background: var(--panel-2);
       color: var(--text);
     }
-    button { cursor: pointer; font-weight: 600; }
+    button { cursor: pointer; font-weight: 700; }
     button.primary { background: var(--accent); color: #052014; border: none; }
     button.danger { background: var(--danger); color: #fff; border: none; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .turn-banner {
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      text-align: center;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+    }
+    .turn-banner.my-turn {
+      background: rgba(24, 201, 132, 0.18);
+      border-color: var(--accent);
+      color: #a7f3d0;
+    }
     .tray {
       background: radial-gradient(circle at 50% 35%, var(--felt), var(--felt-dark));
       border: 6px solid #3c2618;
       outline: 2px solid var(--gold);
       border-radius: 20px;
       padding: 18px;
-      min-height: 165px;
+      min-height: 180px;
       display: grid;
-      gap: 12px;
-      justify-items: center;
-    }
-    .dice-grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-    .die {
-      width: 64px; height: 64px;
-      background: #fff; color: #111;
-      border-radius: 12px;
-      display: grid; place-items: center;
-      font-size: 26px; font-weight: 800;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.45);
-    }
-    .die.rolling { animation: shake 0.35s infinite alternate; }
-    @keyframes shake {
-      from { transform: rotate(-10deg) scale(1.04); }
-      to { transform: rotate(10deg) scale(0.96); }
-    }
-    .die.is-one { outline: 3px solid var(--gold); color: var(--danger); }
-    .die.is-hidden { display: none; }
-    .status { font-size: 14px; color: #e7f8ef; text-align: center; }
-    .boards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
       gap: 14px;
+      justify-items: center;
+      perspective: 900px;
     }
-    .board-card {
-      background: var(--panel-2);
-      border: 2px solid var(--border);
+    .dice-stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: center;
+      align-items: center;
+      min-height: 92px;
+    }
+    .die-wrap { width: 72px; height: 72px; perspective: 600px; }
+    .die-wrap.hidden { display: none; }
+    .cube {
+      width: 100%; height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+    .cube.rolling { animation: cubeBounce 0.42s infinite linear; }
+    @keyframes cubeBounce {
+      0%   { transform: translateY(0) rotateX(0deg) rotateY(0deg); }
+      50%  { transform: translateY(-16px) rotateX(210deg) rotateY(180deg); }
+      100% { transform: translateY(0) rotateX(360deg) rotateY(360deg); }
+    }
+    .face {
+      position: absolute; inset: 0;
+      background: linear-gradient(145deg, #ffffff, #e6e9ef);
+      border-radius: 14px;
+      box-shadow: inset 0 0 0 2px rgba(0,0,0,0.08), 0 6px 14px rgba(0,0,0,0.35);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 10px;
+      place-items: center;
+    }
+    .pip { width: 12px; height: 12px; border-radius: 50%; background: #141821; }
+    .pip.one-big {
+      width: 30px; height: 30px;
+      background: radial-gradient(circle at 35% 35%, #ff4d6d, #be123c);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.25), inset 0 2px 4px rgba(255,255,255,0.45);
+      grid-column: 1 / -1; grid-row: 1 / -1;
+    }
+    .f1 { transform: translateZ(36px); }
+    .f6 { transform: rotateY(180deg) translateZ(36px); }
+    .f2 { transform: rotateY(90deg) translateZ(36px); }
+    .f5 { transform: rotateY(-90deg) translateZ(36px); }
+    .f3 { transform: rotateX(90deg) translateZ(36px); }
+    .f4 { transform: rotateX(-90deg) translateZ(36px); }
+    .status { font-size: 13px; color: #e7f8ef; text-align: center; }
+    .my-board-box {
+      border: 2px solid var(--accent);
       border-radius: 16px;
       padding: 12px;
+      background: var(--panel-2);
+    }
+    .others-grid {
       display: grid;
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
     }
-    .board-card.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(24, 201, 132, 0.25);
+    .mini-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: grid;
+      gap: 6px;
     }
-    .board-card.winner {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35);
-    }
-    .progress-bar {
-      height: 8px;
-      background: rgba(255,255,255,0.08);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--gold));
-      transition: width 0.25s ease;
-    }
+    .mini-card.active { border-color: var(--accent); }
     .slot { cursor: pointer; }
     .slot.marked circle { fill: #18c984; stroke: #052014; }
     .slot.marked text { fill: #052014; font-weight: 800; }
-    .log { max-height: 150px; overflow: auto; font-size: 13px; color: var(--muted); display: grid; gap: 5px; }
-    .badge {
-      font-size: 11px; padding: 3px 8px; border-radius: 999px;
-      background: rgba(24, 201, 132, 0.16); color: var(--accent); font-weight: 700;
-    }
+    .log { max-height: 150px; overflow: auto; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: none; place-items: center; z-index: 50; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      display: none; place-items: center; z-index: 60; padding: 16px;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
       background: var(--panel); border: 2px solid var(--gold);
-      border-radius: 18px; padding: 24px; max-width: 440px; width: 100%; text-align: center;
+      border-radius: 18px; padding: 24px; max-width: 420px; width: 100%; text-align: center;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
         <h2 style="margin:0;">La Cucaracha Online</h2>
-        <span class="badge" id="liveBadge">Modo Local</span>
+        <span id="connStatus" style="font-size:12px;color:var(--accent);font-weight:700;">Local</span>
       </div>
       <div class="row">
         <select id="playerCount">
@@ -142,32 +170,36 @@
           <option value="6">6 jugadores</option>
           <option value="7">7 jugadores</option>
         </select>
-        <input id="myName" placeholder="Tu nombre (opcional)" style="max-width:180px;" />
-        <button class="primary" id="btnNewLocal">Nueva partida</button>
-        <input id="roomCode" placeholder="Código de sala" style="max-width:180px;" />
+        <select id="seatSelect">
+          <option value="0">Mi asiento: Jugador 1</option>
+          <option value="1">Mi asiento: Jugador 2</option>
+          <option value="2">Mi asiento: Jugador 3</option>
+          <option value="3">Mi asiento: Jugador 4</option>
+          <option value="4">Mi asiento: Jugador 5</option>
+          <option value="5">Mi asiento: Jugador 6</option>
+          <option value="6">Mi asiento: Jugador 7</option>
+        </select>
+        <input id="myName" placeholder="Tu nombre" style="max-width:160px;" />
+        <button class="primary" id="btnNewGame">Nueva partida</button>
+        <input id="roomCode" placeholder="Código de sala" style="max-width:160px;" />
         <button id="btnHost">Crear sala</button>
         <button id="btnJoin">Unirse</button>
-        <button class="danger" id="btnResetStorage">Borrar guardado</button>
+        <button class="danger" id="btnClearSave">Limpiar</button>
       </div>
-      <div id="peerInfo" style="margin-top:8px;font-size:12px;color:var(--muted);">
-        Guardado automático activo en este navegador. Todos ven los dados del turno y la cucaracha de cada jugador.
-      </div>
+      <div id="shareLinkBox" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
     </div>
 
+    <div class="turn-banner" id="turnBanner">Esperando partida...</div>
+
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <div>
-          <strong id="turnLabel">Turno: -</strong> ·
-          <span id="diceCountLabel">5 dados en juego</span>
-        </div>
-        <div>Coca / Pozo: <strong id="cocaLabel">0</strong></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <div><strong id="turnLabel">Turno: -</strong> · <span id="diceInfo">5 dados</span></div>
+        <div>Coca: <strong id="cocaLabel">0</strong></div>
       </div>
-
       <div class="tray">
-        <div class="dice-grid" id="diceGrid"></div>
-        <div class="status" id="statusText">Inicia una partida para lanzar los 5 dados.</div>
+        <div class="dice-stage" id="diceStage"></div>
+        <div class="status" id="statusText">Lanza los 5 dados. El 1 se oculta y sigue el turno.</div>
       </div>
-
       <div class="row" style="margin-top:12px;">
         <button class="primary" id="btnRoll" disabled>Lanzar dados</button>
         <button id="btnPass" disabled>Plantarse / Ceder turno</button>
@@ -175,15 +207,17 @@
     </div>
 
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-        <h3 style="margin:0;">Cacareo de la mesa — Cucaracha de cada jugador</h3>
-        <span style="font-size:12px;color:var(--muted);">Toca cualquier casilla para marcar/desmarcar manual</span>
-      </div>
-      <div class="boards-grid" id="boardsGrid"></div>
+      <h3 style="margin:0 0 10px;">Tu Cucaracha</h3>
+      <div class="my-board-box" id="myBoardBox"></div>
     </div>
 
     <div class="card">
-      <h3 style="margin:0 0 8px;">Historial en vivo</h3>
+      <h3 style="margin:0 0 10px;">Demás jugadores en la mesa</h3>
+      <div class="others-grid" id="othersGrid"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 6px;">Historial</h3>
       <div id="logList" class="log"></div>
     </div>
   </div>
@@ -191,13 +225,13 @@
   <div class="modal-backdrop" id="winModal">
     <div class="modal">
       <h2 id="winTitle" style="margin-top:0;color:var(--gold);">¡Ganador!</h2>
-      <p id="winDesc">Todos los demás jugadores quedaron congelados.</p>
-      <button class="primary" id="btnPlayAgain">Jugar de nuevo</button>
+      <p>Todos los demás jugadores quedaron congelados.</p>
+      <button class="primary" id="btnRestart">Nueva partida</button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'cucaracha_multi_board_v1';
+    const STORAGE_KEY = 'cucaracha_peer_v1';
     const SLOTS = [
       { id: '1_1', type: 1, x: 95, y: 150 }, { id: '1_2', type: 1, x: 265, y: 150 },
       { id: '1_3', type: 1, x: 82, y: 215 }, { id: '1_4', type: 1, x: 278, y: 215 },
@@ -213,11 +247,30 @@
       { id: '3_1', type: 3, x: 180, y: 378 }
     ];
 
+    const FACE_ROT = {
+      1: 'rotateX(0deg) rotateY(0deg)',
+      2: 'rotateY(-90deg)',
+      3: 'rotateX(-90deg)',
+      4: 'rotateX(90deg)',
+      5: 'rotateY(90deg)',
+      6: 'rotateY(180deg)'
+    };
+
+    const PIP_POS = {
+      1: [5],
+      2: [1, 9],
+      3: [1, 5, 9],
+      4: [1, 3, 7, 9],
+      5: [1, 3, 5, 7, 9],
+      6: [1, 3, 4, 6, 7, 9]
+    };
+
     let state = null;
     let peer = null;
     let conns = [];
     let isRolling = false;
-    let mySeat = 0;
+    let onlineMode = false;
+    let lastTurnNotified = -1;
 
     const $ = id => document.getElementById(id);
 
@@ -228,11 +281,12 @@
     }
 
     function createGame(count) {
-      const customName = $('myName').value.trim();
+      const name = $('myName').value.trim();
+      const seat = Number($('seatSelect').value) || 0;
       return {
         players: Array.from({ length: count }, (_, i) => ({
           id: i,
-          name: i === 0 && customName ? customName : `Jugador ${i + 1}`,
+          name: i === seat && name ? name : `Jugador ${i + 1}`,
           marks: createMarks()
         })),
         turnIndex: 0,
@@ -242,7 +296,7 @@
         firstRollInTurn: true,
         hasKeptInTurn: false,
         winnerId: null,
-        logs: [`Partida iniciada con ${count} jugadores.`]
+        logs: [`Partida creada con ${count} jugadores.`]
       };
     }
 
@@ -250,7 +304,7 @@
       if (!state) return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (broadcast) {
-        conns.forEach(c => { if (c.open) c.send({ type: 'STATE', state, isRolling }); });
+        conns.forEach(c => { if (c.open) c.send({ type: 'SYNC', state, isRolling }); });
       }
     }
 
@@ -299,7 +353,7 @@
       return null;
     }
 
-    function resetDiceToFive() {
+    function resetDice() {
       state.hidden = [false, false, false, false, false];
       state.firstRollInTurn = true;
       state.hasKeptInTurn = false;
@@ -308,22 +362,51 @@
     function passTurn(msg) {
       if (msg) state.logs.unshift(msg);
       state.turnIndex = (state.turnIndex + 1) % state.players.length;
-      resetDiceToFive();
+      resetDice();
     }
 
     function checkWinner() {
       for (const p of state.players) {
         if (countMarks(p.marks).total === SLOTS.length) {
           state.winnerId = p.id;
-          state.logs.unshift(`🏆 ${p.name} completó su cucaracha. ¡Demás jugadores congelados!`);
+          state.logs.unshift(`🏆 ${p.name} completó La Cucaracha.`);
           break;
         }
       }
     }
 
-    function boardSvgMarkup(player) {
+    function renderFace(num, cls) {
+      const pips = PIP_POS[num].map(pos => {
+        if (num === 1) return `<span class="pip one-big"></span>`;
+        const r = Math.ceil(pos / 3), c = ((pos - 1) % 3) + 1;
+        return `<span class="pip" style="grid-row:${r};grid-column:${c};"></span>`;
+      }).join('');
+      return `<div class="face ${cls}">${pips}</div>`;
+    }
+
+    function renderDice() {
+      $('diceStage').innerHTML = state.dice.map((val, i) => `
+        <div class="die-wrap ${state.hidden[i] ? 'hidden' : ''}">
+          <div class="cube ${isRolling && !state.hidden[i] ? 'rolling' : ''}" style="transform:${FACE_ROT[val] || FACE_ROT[1]};">
+            ${renderFace(1, 'f1')}
+            ${renderFace(6, 'f6')}
+            ${renderFace(2, 'f2')}
+            ${renderFace(5, 'f5')}
+            ${renderFace(3, 'f3')}
+            ${renderFace(4, 'f4')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBoardSvg(player, maxH = 380) {
+      const st = countMarks(player.marks);
       return `
-        <svg viewBox="0 0 360 430" style="width:100%;background:#c69c6d;border-radius:12px;">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <strong>${player.name}</strong>
+          <span>${st.total}/22 (1s:${st.c1}/14 · 2s:${st.c2}/7 · 3:${st.c3}/1)</span>
+        </div>
+        <svg viewBox="0 0 360 430" style="width:100%;max-height:${maxH}px;background:#c69c6d;border-radius:12px;">
           <ellipse cx="180" cy="245" rx="66" ry="125" fill="#9c4f19" stroke="#2a160b" stroke-width="5"/>
           <circle cx="180" cy="128" r="34" fill="#b85d1d" stroke="#2a160b" stroke-width="4"/>
           ${SLOTS.map(s => {
@@ -341,45 +424,48 @@
 
     function renderAll() {
       if (!state) return;
+      const mySeat = Number($('seatSelect').value) % state.players.length;
       const active = state.players[state.turnIndex];
       const inPlay = state.hidden.filter(h => !h).length;
       const frozen = state.winnerId !== null;
-      const isMyTurn = conns.length === 0 || state.turnIndex === mySeat;
+      const isMyTurn = !onlineMode || state.turnIndex === mySeat;
 
-      $('turnLabel').textContent = `Turno de: ${active.name}${conns.length ? (isMyTurn ? ' (Tu turno)' : ' (Observando)') : ''}`;
-      $('diceCountLabel').textContent = `${inPlay} dado(s) en juego`;
+      if (frozen) {
+        const w = state.players.find(p => p.id === state.winnerId);
+        $('turnBanner').className = 'turn-banner';
+        $('turnBanner').textContent = `🏆 ¡Ganó ${w.name}! Mesa congelada.`;
+      } else if (isMyTurn) {
+        $('turnBanner').className = 'turn-banner my-turn';
+        $('turnBanner').textContent = `🎲 ¡ES TU TURNO (${active.name})! Lanza los dados.`;
+        if (lastTurnNotified !== state.turnIndex && navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        lastTurnNotified = state.turnIndex;
+      } else {
+        $('turnBanner').className = 'turn-banner';
+        $('turnBanner').textContent = `⏳ Turno de ${active.name} — Observando dados en vivo.`;
+        lastTurnNotified = -1;
+      }
+
+      $('turnLabel').textContent = `Turno: ${active.name}`;
+      $('diceInfo').textContent = `${inPlay} dado(s) en juego`;
       $('cocaLabel').textContent = state.coca;
       $('btnRoll').disabled = frozen || isRolling || !isMyTurn;
       $('btnPass').disabled = frozen || isRolling || !state.hasKeptInTurn || !isMyTurn;
 
-      $('diceGrid').innerHTML = state.dice.map((val, idx) => `
-        <div class="die ${val === 1 ? 'is-one' : ''} ${state.hidden[idx] ? 'is-hidden' : ''} ${isRolling && !state.hidden[idx] ? 'rolling' : ''}">${val}</div>
-      `).join('');
+      renderDice();
+      $('myBoardBox').innerHTML = renderBoardSvg(state.players[mySeat], 410);
 
-      $('boardsGrid').innerHTML = state.players.map(p => {
-        const st = countMarks(p.marks);
-        const pct = Math.round((st.total / SLOTS.length) * 100);
-        const isActive = p.id === state.turnIndex && !frozen;
-        const isWinner = p.id === state.winnerId;
-        return `
-          <div class="board-card ${isActive ? 'active' : ''} ${isWinner ? 'winner' : ''}">
-            <div class="row" style="justify-content:space-between;">
-              <strong>${p.name} ${isActive ? '🎲' : ''} ${isWinner ? '🏆' : ''}</strong>
-              <span style="font-size:13px;">${st.total}/22</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div style="font-size:12px;color:var(--muted);">1s: ${st.c1}/14 · 2s: ${st.c2}/7 · Cola: ${st.c3}/1</div>
-            ${boardSvgMarkup(p)}
-          </div>
-        `;
-      }).join('');
+      const others = state.players.filter(p => p.id !== mySeat);
+      $('othersGrid').innerHTML = others.map(p => `
+        <div class="mini-card ${p.id === state.turnIndex && !frozen ? 'active' : ''}">
+          ${renderBoardSvg(p, 210)}
+        </div>
+      `).join('');
 
       document.querySelectorAll('.slot').forEach(el => {
         el.onclick = () => {
           if (state.winnerId !== null) return;
           const p = state.players[Number(el.dataset.player)];
-          const slotId = el.dataset.slot;
-          p.marks[slotId] = !p.marks[slotId];
+          p.marks[el.dataset.slot] = !p.marks[el.dataset.slot];
           checkWinner();
           renderAll();
           saveState();
@@ -387,10 +473,9 @@
       });
 
       $('logList').innerHTML = state.logs.slice(0, 30).map(l => `<div>• ${l}</div>`).join('');
-
       if (frozen) {
-        const winner = state.players.find(p => p.id === state.winnerId);
-        $('winTitle').textContent = `¡Ganó ${winner.name}!`;
+        const w = state.players.find(p => p.id === state.winnerId);
+        $('winTitle').textContent = `¡Ganó ${w.name}!`;
         $('winModal').classList.add('open');
       } else {
         $('winModal').classList.remove('open');
@@ -409,22 +494,22 @@
       saveState();
 
       setTimeout(() => {
-        const newOnesIdx = [];
+        const onesIdx = [];
         for (let i = 0; i < 5; i++) {
-          if (!state.hidden[i] && state.dice[i] === 1) newOnesIdx.push(i);
+          if (!state.hidden[i] && state.dice[i] === 1) onesIdx.push(i);
         }
 
         const activeVals = state.dice.filter((_, i) => !state.hidden[i]);
         if (activeVals.length === 5 && activeVals.every(v => v === activeVals[0])) {
           state.winnerId = active.id;
-          state.logs.unshift(`🎲 ${active.name} sacó 5 dados iguales y gana al instante.`);
+          state.logs.unshift(`🎲 ${active.name} sacó 5 dados iguales y gana.`);
           isRolling = false;
           renderAll();
           saveState();
           return;
         }
 
-        if (newOnesIdx.length === 0) {
+        if (onesIdx.length === 0) {
           if (state.firstRollInTurn) {
             state.coca += 1;
             passTurn(`${active.name} no sacó 1 en el primer tiro: paga 1 a la coca y cede turno.`);
@@ -433,61 +518,33 @@
           }
           $('statusText').textContent = state.logs[0];
         } else {
-          const markedLabel = applyOnes(active, newOnesIdx.length);
-          newOnesIdx.forEach(i => state.hidden[i] = true);
+          const marked = applyOnes(active, onesIdx.length);
+          onesIdx.forEach(i => state.hidden[i] = true);
           state.firstRollInTurn = false;
           state.hasKeptInTurn = true;
-          state.logs.unshift(`${active.name} sacó ${newOnesIdx.length} uno(s) → tachó ${markedLabel || 'sin espacio libre'} y oculta dado(s).`);
+          state.logs.unshift(`${active.name} sacó ${onesIdx.length} uno(s) → tachó ${marked || 'sin espacio'} y oculta dado(s).`);
           $('statusText').textContent = state.logs[0];
-
           if (state.hidden.every(Boolean)) {
-            resetDiceToFive();
-            state.logs.unshift(`${active.name} ocultó los 5 dados: ¡reinicia con 5 dados en su mismo turno!`);
+            resetDice();
+            state.logs.unshift(`${active.name} ocultó los 5 dados: ¡repite con 5 dados!`);
           }
           checkWinner();
         }
         isRolling = false;
         renderAll();
         saveState();
-      }, 650);
+      }, 680);
     }
 
-    $('btnNewLocal').onclick = () => {
-      state = createGame(Number($('playerCount').value));
-      $('statusText').textContent = 'Turno 1: lanza los 5 dados.';
-      renderAll();
-      saveState();
-    };
-
-    $('btnPlayAgain').onclick = () => {
-      state = createGame(state ? state.players.length : 2);
-      renderAll();
-      saveState();
-    };
-
-    $('btnRoll').onclick = rollDice;
-    $('btnPass').onclick = () => {
-      const active = state.players[state.turnIndex];
-      passTurn(`${active.name} se plantó y cedió el turno.`);
-      renderAll();
-      saveState();
-    };
-
-    $('btnResetStorage').onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      state = createGame(Number($('playerCount').value));
-      renderAll();
-    };
-
-    function bindConn(conn, seat) {
-      mySeat = seat;
+    function bindConn(conn) {
+      onlineMode = true;
       conns.push(conn);
-      $('liveBadge').textContent = `Sala Online (Asiento ${seat + 1})`;
+      $('connStatus').textContent = `Online (${conns.length} enlace)`;
       conn.on('open', () => {
-        if (state) conn.send({ type: 'STATE', state, isRolling });
+        if (state) conn.send({ type: 'SYNC', state, isRolling });
       });
       conn.on('data', data => {
-        if (data?.type === 'STATE' && data.state) {
+        if (data?.type === 'SYNC' && data.state) {
           state = data.state;
           isRolling = !!data.isRolling;
           saveState(false);
@@ -496,12 +553,44 @@
       });
     }
 
+    function updateShareLink(code) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('sala', code);
+      $('shareLinkBox').textContent = `Comparte este enlace (y el código "${code}"): ${url.toString()}`;
+    }
+
+    $('btnNewGame').onclick = () => {
+      state = createGame(Number($('playerCount').value));
+      renderAll();
+      saveState();
+    };
+    $('btnRestart').onclick = () => {
+      state = createGame(state ? state.players.length : 2);
+      renderAll();
+      saveState();
+    };
+    $('btnRoll').onclick = rollDice;
+    $('btnPass').onclick = () => {
+      passTurn(`${state.players[state.turnIndex].name} cedió el turno.`);
+      renderAll();
+      saveState();
+    };
+    $('btnClearSave').onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createGame(Number($('playerCount').value));
+      renderAll();
+    };
+    $('seatSelect').onchange = () => renderAll();
+
     $('btnHost').onclick = () => {
-      const code = $('roomCode').value.trim() || ('cucaracha-' + Math.random().toString(36).slice(2, 7));
+      const code = $('roomCode').value.trim() || ('cuca-' + Math.random().toString(36).slice(2, 7));
       $('roomCode').value = code;
       peer = new Peer(code);
-      peer.on('open', id => $('peerInfo').textContent = `Sala activa: ${id} (Tú eres Jugador 1)`);
-      peer.on('connection', conn => bindConn(conn, 0));
+      peer.on('open', id => {
+        $('connStatus').textContent = `Sala: ${id}`;
+        updateShareLink(id);
+      });
+      peer.on('connection', bindConn);
     };
 
     $('btnJoin').onclick = () => {
@@ -510,11 +599,13 @@
       peer = new Peer();
       peer.on('open', () => {
         const conn = peer.connect(code);
-        const seat = state ? Math.min(state.players.length - 1, 1) : 1;
-        bindConn(conn, seat);
-        $('peerInfo').textContent = `Conectado a sala: ${code} (observando y jugando)`;
+        bindConn(conn);
+        updateShareLink(code);
       });
     };
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('sala')) $('roomCode').value = params.get('sala');
 
     state = loadState() || createGame(2);
     renderAll();
