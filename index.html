@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> V1700 La Cucaracha Online</title>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <title>La Cucaracha Online</title>
   <style>
     :root {
       --bg: #0b0f14;
@@ -46,7 +45,6 @@
     button { cursor: pointer; font-weight: 700; }
     button.primary { background: var(--accent); color: #052014; border: none; }
     button.gold { background: var(--gold); color: #1a1204; border: none; }
-    button.danger { background: var(--danger); color: #fff; border: none; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .turn-banner {
       padding: 12px 14px;
@@ -98,7 +96,7 @@
     .cube {
       width: 74px; height: 74px; flex: 0 0 74px;
       position: relative; transform-style: preserve-3d;
-      transition: transform 0.65s cubic-bezier(0.2, 0.85, 0.25, 1);
+      transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.25, 1);
     }
     .cube.rolling { animation: cubeBounce 0.42s infinite linear; }
     @keyframes cubeBounce {
@@ -111,7 +109,7 @@
       background: linear-gradient(145deg, #ffffff, #e6e9ef);
       border-radius: 14px;
       box-shadow: inset 0 0 0 2px rgba(0,0,0,0.08), 0 6px 14px rgba(0,0,0,0.35);
-      display: grid; grid-template-columns: repeat(3, 1fr); grid-rows: repeat(3, 1fr);
+      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
       padding: 10px; place-items: center; backface-visibility: hidden;
     }
     .pip { width: 12px; height: 12px; border-radius: 50%; background: #141821; }
@@ -159,18 +157,18 @@
     }
     .token-btn.marked { background: #18c984; color: #052014; border-color: #052014; }
     .players-secret {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 8px; margin-top: 8px;
     }
     .secret-pill {
       background: var(--panel-2); border: 1px solid var(--border);
       border-radius: 10px; padding: 8px 10px; font-size: 12px;
-      display: flex; justify-content: space-between;
+      display: flex; justify-content: space-between; gap: 6px;
     }
     .secret-pill.active { border-color: var(--accent); }
     .log { max-height: 140px; overflow: auto; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.84);
       display: none; place-items: center; z-index: 90; padding: 16px;
     }
     .modal-backdrop.open { display: grid; }
@@ -186,7 +184,10 @@
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
         <h2 style="margin:0;">La Cucaracha Online</h2>
-        <span id="connStatus" style="font-size:12px;color:var(--accent);font-weight:700;">Modo Local</span>
+        <span id="connStatus" style="font-size:12px;color:var(--accent);font-weight:700;">Sin conectar</span>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <input id="apiUrl" placeholder="https://script.google.com/macros/s/AKfycbw7U1I27z9iyDUs8_504LS5twpJ0E1-uq5ouFb-chX7D0h75LpLhA9-oYZ28_Z7GaCl/exec" style="flex:1;min-width:240px;" />
       </div>
       <div class="row">
         <select id="bugTheme">
@@ -201,29 +202,19 @@
           <option value="6">6 jugadores</option>
           <option value="7">7 jugadores</option>
         </select>
-        <select id="seatSelect">
-          <option value="0">Mi asiento: Jugador 1</option>
-          <option value="1">Mi asiento: Jugador 2</option>
-          <option value="2">Mi asiento: Jugador 3</option>
-          <option value="3">Mi asiento: Jugador 4</option>
-          <option value="4">Mi asiento: Jugador 5</option>
-          <option value="5">Mi asiento: Jugador 6</option>
-          <option value="6">Mi asiento: Jugador 7</option>
-        </select>
         <input id="myName" placeholder="Tu nombre" style="max-width:140px;" />
-        <button type="button" class="primary" id="btnNewGame">Nueva partida</button>
         <input id="roomCode" placeholder="Código de sala" style="max-width:140px;" />
-        <button type="button" id="btnHost">Crear sala</button>
+        <button type="button" class="primary" id="btnCreate">Crear sala</button>
         <button type="button" id="btnJoin">Unirse</button>
-        <button type="button" class="danger" id="btnClearSave">Limpiar</button>
+        <button type="button" id="btnNewGame" disabled>Nueva partida</button>
       </div>
       <div class="share-box">
-        <span id="shareLinkText">Crea o escribe un código de sala para generar el enlace de invitación.</span>
+        <span id="shareLinkText">Pega la URL de tu Apps Script y crea una sala para compartir el enlace.</span>
         <button type="button" class="gold" id="btnCopyLink" style="padding:6px 10px;font-size:12px;">Copiar link</button>
       </div>
     </div>
 
-    <div class="turn-banner" id="turnBanner">Esperando partida...</div>
+    <div class="turn-banner locked" id="turnBanner">🔒 Crea o únete a una sala para jugar en línea.</div>
 
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
@@ -232,18 +223,18 @@
       </div>
       <div class="tray">
         <div class="dice-stage" id="diceStage"></div>
-        <div class="status" id="statusText">Lanza los 5 dados. El 1 queda visible y se oculta al volver a barajar.</div>
+        <div class="status" id="statusText">Esperando sala...</div>
       </div>
       <div class="row" style="margin-top:12px;">
-        <button type="button" class="primary" id="btnRoll">Lanzar dados</button>
-        <button type="button" id="btnPass">Plantarse / Ceder turno</button>
+        <button type="button" class="primary" id="btnRoll" disabled>Lanzar dados</button>
+        <button type="button" id="btnPass" disabled>Plantarse / Ceder turno</button>
       </div>
       <div class="players-secret" id="playersSecret"></div>
     </div>
 
     <div class="card">
       <h3 style="margin:0 0 10px;" id="myBoardTitle">Mi Cartón (Secreto)</h3>
-      <div class="my-board-box" id="myBoardBox"></div>
+      <div class="my-board-box locked-board" id="myBoardBox"></div>
     </div>
 
     <div class="card">
@@ -256,13 +247,17 @@
     <div class="modal">
       <div style="font-size:44px;margin-bottom:6px;">🏆</div>
       <h2 id="winTitle" style="margin:0 0 8px;color:var(--gold);">¡Ganador!</h2>
-      <p id="winDesc" style="margin:0 0 18px;color:var(--text);">Partida congelada para todos los jugadores.</p>
+      <p style="margin:0 0 18px;color:var(--text);">Todos los jugadores han sido notificados.</p>
       <button type="button" class="primary" id="btnRestart">Nueva partida</button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'cucaracha_auth_v1';
+    // Pega aquí tu URL /exec de Google Apps Script si quieres dejarla fija
+    const SCRIPT_URL = '';
+    const DEVICE_KEY = 'cucaracha_gas_device_v1';
+    const API_KEY = 'cucaracha_gas_url_v1';
+
     const SLOTS = [
       { id: '1_1', type: 1, x: 25, y: 31 }, { id: '1_2', type: 1, x: 75, y: 31 },
       { id: '1_3', type: 1, x: 18, y: 45 }, { id: '1_4', type: 1, x: 82, y: 45 },
@@ -286,87 +281,56 @@
       1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]
     };
 
-    let state = null, peer = null, conns = [], isHost = false, seatLocked = false;
-    let isRolling = false, rollTimer = null, lastTurnNotified = -1;
     const $ = id => document.getElementById(id);
-
-    function createMarks() { const m = {}; SLOTS.forEach(s => m[s.id] = false); return m; }
-    function createGame(count) {
-      const name = $('myName').value.trim(), seat = Number($('seatSelect').value) || 0, theme = $('bugTheme').value || 'cucaracha';
-      return {
-        theme,
-        players: Array.from({ length: count }, (_, i) => ({
-          id: i, name: i === seat && name ? name : `Jugador ${i + 1}`, marks: createMarks()
-        })),
-        turnIndex: 0, coca: 0, dice: [1, 2, 3, 4, 5],
-        hidden: [false,false,false,false,false], lockedOnes: [false,false,false,false,false],
-        firstRollInTurn: true, hasKeptInTurn: false, winnerId: null, winnerName: null,
-        logs: [`Partida creada con ${count} jugadores.`]
-      };
-    }
-    function normalizeState(parsed) {
-      parsed.theme = parsed.theme === 'mariquita' ? 'mariquita' : 'cucaracha';
-      parsed.players = parsed.players.map(p => ({ ...p, marks: { ...createMarks(), ...(p.marks || {}) } }));
-      if (!Array.isArray(parsed.hidden) || parsed.hidden.length !== 5) parsed.hidden = [false,false,false,false,false];
-      if (!Array.isArray(parsed.lockedOnes) || parsed.lockedOnes.length !== 5) parsed.lockedOnes = [false,false,false,false,false];
-      if (!Array.isArray(parsed.dice) || parsed.dice.length !== 5) parsed.dice = [1,2,3,4,5];
-      return parsed;
-    }
-    function saveState() {
-      if (!state) return;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-    }
-    function loadState() {
+    const deviceId = (() => {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.players) || parsed.players.length < 2) return null;
-        return normalizeState(parsed);
-      } catch { return null; }
+        let id = localStorage.getItem(DEVICE_KEY);
+        if (!id) { id = 'dev_' + Math.random().toString(36).slice(2, 10); localStorage.setItem(DEVICE_KEY, id); }
+        return id;
+      } catch { return 'dev_' + Math.random().toString(36).slice(2, 10); }
+    })();
+
+    let state = null;
+    let pollTimer = null;
+    let busy = false;
+    let lastTurnNotified = -1;
+
+    function getApiUrl() {
+      return ($('apiUrl').value.trim() || SCRIPT_URL).trim();
     }
-    function broadcastState() {
-      saveState();
-      conns.forEach(c => { if (c && c.open) c.send({ type: 'SYNC', state, isRolling }); });
+
+    async function callApi(payload) {
+      const url = getApiUrl();
+      if (!url) {
+        $('connStatus').textContent = 'Falta URL /exec';
+        return null;
+      }
+      try { localStorage.setItem(API_KEY, url); } catch {}
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          ...payload,
+          roomCode: ($('roomCode').value || '').trim().toUpperCase(),
+          deviceId,
+          name: $('myName').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        $('statusText').textContent = data.error || 'Error de servidor';
+        if (data.state) { state = data.state; renderAll(); }
+        return null;
+      }
+      state = data;
+      renderAll();
+      return data;
     }
+
     function countMarks(marks) {
       let c1 = 0, c2 = 0, c3 = 0;
-      SLOTS.forEach(s => { if (marks[s.id]) { if (s.type===1) c1++; if (s.type===2) c2++; if (s.type===3) c3++; } });
+      SLOTS.forEach(s => { if (marks && marks[s.id]) { if (s.type===1) c1++; if (s.type===2) c2++; if (s.type===3) c3++; } });
       return { c1, c2, c3, total: c1 + c2 + c3 };
-    }
-    function markFirst(marks, type) {
-      const slot = SLOTS.find(s => s.type === type && !marks[s.id]);
-      if (!slot) return false;
-      marks[slot.id] = true; return true;
-    }
-    function applyOnes(player, ones) {
-      if (ones <= 0) return null;
-      if (ones >= 3) {
-        if (markFirst(player.marks, 3)) return 'cola (3)';
-        if (markFirst(player.marks, 2)) return 'cabeza (2)';
-        if (markFirst(player.marks, 1)) return 'pata/costilla (1)';
-      } else if (ones === 2) {
-        if (markFirst(player.marks, 2)) return 'cabeza (2)';
-        markFirst(player.marks, 1); return 'pata/costilla (1)';
-      } else if (markFirst(player.marks, 1)) return 'pata/costilla (1)';
-      return null;
-    }
-    function resetDice() {
-      state.hidden = [false,false,false,false,false]; state.lockedOnes = [false,false,false,false,false];
-      state.firstRollInTurn = true; state.hasKeptInTurn = false;
-    }
-    function passTurn(msg) {
-      if (msg) state.logs.unshift(msg);
-      state.turnIndex = (state.turnIndex + 1) % state.players.length;
-      resetDice();
-    }
-    function checkWinner() {
-      for (const p of state.players) {
-        if (countMarks(p.marks).total === SLOTS.length) {
-          state.winnerId = p.id; state.winnerName = p.name;
-          state.logs.unshift(`🏆 ${p.name} completó su cartón.`); break;
-        }
-      }
     }
 
     function renderFace(num, cls) {
@@ -377,42 +341,47 @@
       }).join('');
       return `<div class="face ${cls}">${pips}</div>`;
     }
-    function renderDice() {
-      $('diceStage').innerHTML = state.dice.map((val, i) => {
-        const isHidden = !!state.hidden[i], isLocked = !!state.lockedOnes[i];
-        return `
-          <div class="die-wrap ${isHidden?'hidden-die':''} ${isLocked?'apartado':''}">
-            <div class="cube ${isRolling&&!isHidden&&!isLocked?'rolling':''}" style="transform:${FACE_ROT[val]||FACE_ROT[1]};">
-              ${renderFace(1,'f1')}${renderFace(6,'f6')}${renderFace(2,'f2')}${renderFace(5,'f5')}${renderFace(3,'f3')}${renderFace(4,'f4')}
-            </div>
-            ${isLocked?'<span class="die-tag">1 APARTADO</span>':''}
+
+    function renderDice(rolling = false) {
+      const dice = state?.dice || [1, 2, 3, 4, 5];
+      const hidden = state?.hidden || [false, false, false, false, false];
+      const locked = state?.lockedOnes || [false, false, false, false, false];
+      $('diceStage').innerHTML = dice.map((val, i) => `
+        <div class="die-wrap ${hidden[i]?'hidden-die':''} ${locked[i]?'apartado':''}">
+          <div class="cube ${rolling && !hidden[i] && !locked[i] ? 'rolling' : ''}" style="transform:${FACE_ROT[val]||FACE_ROT[1]};">
+            ${renderFace(1,'f1')}${renderFace(6,'f6')}${renderFace(2,'f2')}${renderFace(5,'f5')}${renderFace(3,'f3')}${renderFace(4,'f4')}
           </div>
-        `;
-      }).join('');
+          ${locked[i]?'<span class="die-tag">1 APARTADO</span>':''}
+        </div>
+      `).join('');
     }
-    function renderBoardCard(player) {
-      const st = countMarks(player.marks), isLady = state.theme === 'mariquita';
+
+    function renderBoard() {
+      const marks = state?.myMarks || {};
+      const theme = state?.theme || $('bugTheme').value || 'cucaracha';
+      const isLady = theme === 'mariquita';
+      const st = countMarks(marks);
       const tokens = SLOTS.map(s => {
-        const marked = !!player.marks[s.id];
-        return `<button type="button" class="token-btn ${marked?'marked':''}" style="left:${s.x}%;top:${s.y}%;" data-slot="${s.id}">${marked?'✓':s.type}</button>`;
+        const m = !!marks[s.id];
+        return `<button type="button" class="token-btn ${m?'marked':''}" style="left:${s.x}%;top:${s.y}%;" data-slot="${s.id}">${m?'✓':s.type}</button>`;
       }).join('');
-      return `
+      $('myBoardBox').innerHTML = `
         <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-          <strong>${player.name}</strong>
+          <strong>${state && state.mySeat >= 0 ? state.roster[state.mySeat].name : 'Sin asignar'}</strong>
           <span style="font-size:12px;">${st.total}/22 (1s:${st.c1}/14 · 2s:${st.c2}/7 · 3:${st.c3}/1)</span>
         </div>
         <div class="board-stage">
-          <img class="custom-art" src="${CUSTOM_ART[state.theme]}" alt="${state.theme}" onerror="this.remove()" />
+          <img class="custom-art" src="${CUSTOM_ART[theme]}" alt="${theme}" onerror="this.remove()" />
           <svg class="art-svg" viewBox="0 0 360 540">
             <defs>
-              <linearGradient id="wood_${player.id}" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id="wood_bg" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#ebd0a6"/><stop offset="50%" stop-color="#d8b07b"/><stop offset="100%" stop-color="#be8e56"/>
               </linearGradient>
-              <radialGradient id="shell_${player.id}" cx="50%" cy="32%" r="65%">
+              <radialGradient id="shell_bg" cx="50%" cy="32%" r="65%">
                 <stop offset="0%" stop-color="${isLady?'#ff5978':'#ffad33'}"/><stop offset="58%" stop-color="${isLady?'#c90a2a':'#dc5816'}"/><stop offset="100%" stop-color="${isLady?'#4a0715':'#471509'}"/>
               </radialGradient>
             </defs>
-            <rect width="360" height="540" fill="url(#wood_${player.id})"/>
+            <rect width="360" height="540" fill="url(#wood_bg)"/>
             <path d="M168 116 Q130 58 98 40" fill="none" stroke="#24140d" stroke-width="11" stroke-linecap="round"/>
             <path d="M192 116 Q230 58 262 40" fill="none" stroke="#24140d" stroke-width="11" stroke-linecap="round"/>
             <path d="M138 192 L90 168 L66 112" fill="none" stroke="#24140d" stroke-width="12" stroke-linejoin="round"/>
@@ -421,7 +390,7 @@
             <path d="M270 168 L295 245" fill="none" stroke="${isLady?'#ff758f':'#f2c94c'}" stroke-width="9" stroke-linecap="round"/>
             <path d="M132 325 L76 452 L112 518" fill="none" stroke="#24140d" stroke-width="15" stroke-linejoin="round"/>
             <path d="M228 325 L284 452 L248 518" fill="none" stroke="#24140d" stroke-width="15" stroke-linejoin="round"/>
-            <ellipse cx="180" cy="312" rx="74" ry="165" fill="url(#shell_${player.id})" stroke="#24140d" stroke-width="6"/>
+            <ellipse cx="180" cy="312" rx="74" ry="165" fill="url(#shell_bg)" stroke="#24140d" stroke-width="6"/>
             ${isLady ? '<line x1="180" y1="152" x2="180" y2="475" stroke="#1e100a" stroke-width="5"/>' : ''}
             <ellipse cx="180" cy="145" rx="46" ry="38" fill="${isLady?'#1f242d':'#df5b19'}" stroke="#24140d" stroke-width="5"/>
             <circle cx="160" cy="138" r="16" fill="#ffd60a" stroke="#24140d" stroke-width="3"/>
@@ -434,85 +403,62 @@
       `;
     }
 
-    function buildShareUrl(code) {
-      const seat = Number($('seatSelect').value) || 0, clean = encodeURIComponent(code || 'sala-demo');
-      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-        const u = new URL(window.location.href);
-        u.searchParams.set('sala', code); u.searchParams.set('asiento', String(seat));
-        return u.toString();
-      }
-      return `https://glasas.github.io/CUCARACHA/?sala=${clean}&asiento=${seat}`;
-    }
-    function updateShareBox() {
-      const code = $('roomCode').value.trim();
-      if (!code) { $('shareLinkText').textContent = 'Escribe un código o pulsa "Crear sala" para generar el enlace.'; return; }
-      const url = buildShareUrl(code);
-      $('shareLinkText').textContent = `${url}${window.location.protocol==='file:'?' (Sube a GitHub Pages para abrirlo en otros celulares)':''}`;
-    }
-
     function renderAll() {
-      if (!state) return;
-      $('bugTheme').value = state.theme || 'cucaracha';
-      $('seatSelect').disabled = seatLocked;
-
-      const mySeat = Number($('seatSelect').value) % state.players.length;
-      const myPlayer = state.players[mySeat];
-      const active = state.players[state.turnIndex] || state.players[0];
-      const inPlay = state.hidden.filter(h => !h).length, apartados = state.lockedOnes.filter(Boolean).length;
+      if (!state) { renderDice(false); renderBoard(); return; }
+      const mySeat = state.mySeat;
+      const active = state.roster[state.turnIndex] || { name: '-' };
       const frozen = state.winnerId !== null;
-      const isOnline = conns.some(c => c && c.open) || isHost;
-      const isMyTurn = !frozen && (isOnline ? state.turnIndex === mySeat : true);
+      const isMyTurn = !frozen && mySeat >= 0 && state.turnIndex === mySeat;
 
-      $('myBoardTitle').textContent = state.theme === 'mariquita'
-        ? `Mi Mariquita (${myPlayer.name} · Secreto)`
-        : `Mi Cucaracha (${myPlayer.name} · Secreto)`;
+      $('connStatus').textContent = `Sala: ${state.roomCode} · Asiento ${mySeat + 1}`;
+      $('bugTheme').value = state.theme;
+      $('btnNewGame').disabled = mySeat !== 0;
+      $('turnLabel').textContent = `Turno: ${active.name}`;
+      const inPlay = state.hidden.filter(h => !h).length;
+      const apartados = state.lockedOnes.filter(Boolean).length;
+      $('diceInfo').textContent = `${inPlay} en mesa · ${apartados} apartado(s) con 1`;
+      $('cocaLabel').textContent = state.coca;
+      $('statusText').textContent = state.logs[0] || '';
+      $('btnRoll').disabled = !isMyTurn || busy;
+      $('btnPass').disabled = !isMyTurn || busy || !state.hasKeptInTurn;
 
       if (frozen) {
-        const winnerName = state.winnerName || (state.players.find(p => p.id === state.winnerId)?.name) || 'Jugador';
         $('turnBanner').className = 'turn-banner';
-        $('turnBanner').textContent = `🏆 Ganador: ${winnerName}. Mesa congelada.`;
-        $('winTitle').textContent = `¡Ganó ${winnerName}!`;
-        $('winDesc').textContent = `Todos los demás jugadores quedaron congelados.`;
+        $('turnBanner').textContent = `🏆 Ganador: ${state.winnerName}`;
+        $('winTitle').textContent = `¡Ganó ${state.winnerName}!`;
         $('winModal').classList.add('open');
       } else {
         $('winModal').classList.remove('open');
         if (isMyTurn) {
           $('turnBanner').className = 'turn-banner my-turn';
-          $('turnBanner').textContent = `🎲 ¡Es tu turno (${active.name})! Lanza los dados.`;
-          if (lastTurnNotified !== state.turnIndex && navigator.vibrate) navigator.vibrate([120,60,120]);
+          $('turnBanner').textContent = `🎲 ¡Es tu turno (${active.name})!`;
+          if (lastTurnNotified !== state.turnIndex && navigator.vibrate) navigator.vibrate([120, 60, 120]);
           lastTurnNotified = state.turnIndex;
         } else {
           $('turnBanner').className = 'turn-banner locked';
-          $('turnBanner').textContent = `🔒 Bloqueado: turno de ${active.name}. Espera tu turno.`;
+          $('turnBanner').textContent = `🔒 Bloqueado: turno de ${active.name}.`;
           lastTurnNotified = -1;
         }
       }
 
-      $('turnLabel').textContent = `Turno: ${active.name}`;
-      $('diceInfo').textContent = `${inPlay} en mesa · ${apartados} apartado(s) con 1`;
-      $('cocaLabel').textContent = state.coca;
-      $('btnRoll').disabled = frozen || isRolling || !isMyTurn;
-      $('btnPass').disabled = frozen || isRolling || !state.hasKeptInTurn || !isMyTurn;
-      $('btnNewGame').disabled = conns.some(c => c && c.open) && !isHost;
+      $('playersSecret').innerHTML = state.roster.map(p => `
+        <div class="secret-pill ${p.id === state.turnIndex && !frozen ? 'active' : ''}">
+          <span>${p.name}</span>
+          <strong>${p.id === mySeat ? 'Tú' : (p.occupied ? 'Conectado' : 'Libre')}</strong>
+        </div>
+      `).join('');
 
-      $('playersSecret').innerHTML = state.players.map(p => {
-        const tag = p.id === mySeat ? 'Tú' : 'En juego';
-        return `<div class="secret-pill ${p.id===state.turnIndex&&!frozen?'active':''}"><span>${p.name}</span><strong>${tag}</strong></div>`;
-      }).join('');
-
-      renderDice();
+      renderDice(false);
+      $('myBoardTitle').textContent = state.theme === 'mariquita' ? 'Mi Mariquita (Secreta)' : 'Mi Cucaracha (Secreta)';
       $('myBoardBox').className = `my-board-box ${!isMyTurn ? 'locked-board' : ''}`;
-      $('myBoardBox').innerHTML = renderBoardCard(myPlayer);
+      renderBoard();
 
       document.querySelectorAll('.token-btn').forEach(btn => {
-        btn.onclick = () => {
-          if (frozen || !isMyTurn) return;
-          if (!isHost && conns.some(c => c && c.open)) {
-            conns.forEach(c => c.open && c.send({ type: 'MARK_REQ', seat: mySeat, slotId: btn.dataset.slot }));
-            return;
-          }
-          myPlayer.marks[btn.dataset.slot] = !myPlayer.marks[btn.dataset.slot];
-          checkWinner(); renderAll(); broadcastState();
+        btn.onclick = async () => {
+          if (!isMyTurn || busy) return;
+          busy = true;
+          await callApi({ action: 'MARK', slotId: btn.dataset.slot });
+          busy = false;
         };
       });
 
@@ -520,166 +466,71 @@
       updateShareBox();
     }
 
-    function executeRollHost() {
-      if (!state || state.winnerId !== null || isRolling) return;
-      clearTimeout(rollTimer);
-      for (let i = 0; i < 5; i++) { if (state.lockedOnes[i]) { state.hidden[i] = true; state.lockedOnes[i] = false; } }
-      if (state.hidden.every(Boolean)) resetDice();
-      isRolling = true;
-      const active = state.players[state.turnIndex];
-      for (let i = 0; i < 5; i++) { if (!state.hidden[i]) state.dice[i] = Math.floor(Math.random()*6)+1; }
-      renderAll(); broadcastState();
-
-      rollTimer = setTimeout(() => {
-        isRolling = false;
-        const onesIdx = [];
-        for (let i = 0; i < 5; i++) { if (!state.hidden[i] && state.dice[i] === 1) onesIdx.push(i); }
-        const activeVals = state.dice.filter((_, i) => !state.hidden[i]);
-        if (activeVals.length === 5 && activeVals.every(v => v === activeVals[0])) {
-          state.winnerId = active.id; state.winnerName = active.name;
-          state.logs.unshift(`🎲 ${active.name} sacó 5 dados iguales y gana.`);
-          renderAll(); broadcastState(); return;
-        }
-        if (onesIdx.length === 0) {
-          if (state.firstRollInTurn) { state.coca += 1; passTurn(`${active.name} no sacó 1 en el primer tiro: paga 1 a la coca y cede turno.`); }
-          else passTurn(`${active.name} no sacó 1: se reinician los 5 dados y cede turno.`);
-          $('statusText').textContent = state.logs[0]; renderAll(); broadcastState(); return;
-        }
-        const marked = applyOnes(active, onesIdx.length);
-        onesIdx.forEach(i => state.lockedOnes[i] = true);
-        state.firstRollInTurn = false; state.hasKeptInTurn = true;
-        state.logs.unshift(`${active.name} sacó ${onesIdx.length} uno(s) → tachó ${marked||'sin espacio'}. Se ocultan al volver a barajar.`);
-        $('statusText').textContent = state.logs[0];
-        checkWinner(); renderAll(); broadcastState();
-      }, 650);
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        if (busy || !state) return;
+        await callApi({ action: 'POLL' });
+      }, 1500);
     }
 
-    function requestRoll() {
-      const mySeat = Number($('seatSelect').value) % state.players.length;
-      if (isHost || !conns.some(c => c && c.open)) {
-        if (conns.some(c => c && c.open) && state.turnIndex !== mySeat) return;
-        executeRollHost();
-      } else {
-        conns.forEach(c => c.open && c.send({ type: 'ROLL_REQ', seat: mySeat }));
-      }
+    function buildShareUrl() {
+      const code = ($('roomCode').value || '').trim().toUpperCase();
+      if (!code) return '';
+      const u = new URL(window.location.href);
+      u.searchParams.set('sala', code);
+      return u.toString();
+    }
+    function updateShareBox() {
+      const url = buildShareUrl();
+      $('shareLinkText').textContent = url || 'Crea o escribe un código de sala para compartir el enlace.';
     }
 
-    function requestPass() {
-      const mySeat = Number($('seatSelect').value) % state.players.length;
-      if (isHost || !conns.some(c => c && c.open)) {
-        if (isRolling || state.winnerId !== null) return;
-        if (conns.some(c => c && c.open) && state.turnIndex !== mySeat) return;
-        passTurn(`${state.players[state.turnIndex].name} cedió el turno.`);
-        renderAll(); broadcastState();
-      } else {
-        conns.forEach(c => c.open && c.send({ type: 'PASS_REQ', seat: mySeat }));
-      }
-    }
-
-    function bindConn(conn) {
-      conns.push(conn);
-      const upd = () => {
-        const n = conns.filter(c => c && c.open).length;
-        $('connStatus').textContent = isHost ? `Host (${n} conectado)` : (n ? 'Conectado a Sala' : 'Conectando...');
-      };
-      upd();
-      conn.on('open', () => {
-        seatLocked = true;
-        upd();
-        if (isHost && state) conn.send({ type: 'SYNC', state, isRolling });
-        renderAll();
-      });
-      conn.on('close', upd);
-      conn.on('data', d => {
-        if (!d) return;
-        if (d.type === 'SYNC' && d.state) {
-          state = normalizeState(d.state);
-          isRolling = !!d.isRolling;
-          saveState();
-          renderAll();
-        } else if (isHost && state && state.winnerId === null && !isRolling) {
-          if (d.type === 'ROLL_REQ' && d.seat === state.turnIndex) executeRollHost();
-          if (d.type === 'PASS_REQ' && d.seat === state.turnIndex && state.hasKeptInTurn) {
-            passTurn(`${state.players[state.turnIndex].name} cedió el turno.`);
-            renderAll(); broadcastState();
-          }
-          if (d.type === 'MARK_REQ' && d.seat === state.turnIndex) {
-            const p = state.players[d.seat];
-            if (p && d.slotId) {
-              p.marks[d.slotId] = !p.marks[d.slotId];
-              checkWinner(); renderAll(); broadcastState();
-            }
-          }
-        }
-      });
-    }
-
-    $('bugTheme').onchange = () => {
-      if (!state) return;
-      state.theme = $('bugTheme').value;
-      renderAll();
-      if (isHost || !conns.some(c => c && c.open)) broadcastState();
+    $('btnCreate').onclick = async () => {
+      if (!$('roomCode').value.trim()) $('roomCode').value = 'CUCA-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+      busy = true;
+      const ok = await callApi({ action: 'CREATE', playerCount: Number($('playerCount').value), theme: $('bugTheme').value });
+      busy = false;
+      if (ok) startPolling();
     };
-    $('btnNewGame').onclick = () => {
-      clearTimeout(rollTimer); isRolling = false; seatLocked = false;
-      state = createGame(Number($('playerCount').value));
-      renderAll(); broadcastState();
+    $('btnJoin').onclick = async () => {
+      if (!$('roomCode').value.trim()) return;
+      busy = true;
+      const ok = await callApi({ action: 'JOIN' });
+      busy = false;
+      if (ok) startPolling();
     };
+    $('btnRoll').onclick = async () => {
+      if (busy) return;
+      busy = true;
+      renderDice(true);
+      await callApi({ action: 'ROLL' });
+      busy = false;
+    };
+    $('btnPass').onclick = async () => {
+      if (busy) return;
+      busy = true;
+      await callApi({ action: 'PASS' });
+      busy = false;
+    };
+    $('btnNewGame').onclick = async () => { busy = true; await callApi({ action: 'NEW_GAME' }); busy = false; };
     $('btnRestart').onclick = () => $('btnNewGame').click();
-    $('btnRoll').onclick = requestRoll;
-    $('btnPass').onclick = requestPass;
-    $('btnClearSave').onclick = () => {
-      try { localStorage.removeItem(STORAGE_KEY); } catch {}
-      seatLocked = false; state = createGame(Number($('playerCount').value));
-      renderAll(); broadcastState();
-    };
-    $('seatSelect').onchange = () => {
-      if (state && !seatLocked) {
-        const seat = Number($('seatSelect').value) % state.players.length;
-        const name = $('myName').value.trim();
-        if (name) state.players[seat].name = name;
-      }
-      renderAll();
-    };
+    $('bugTheme').onchange = () => { if (state && state.mySeat === 0) callApi({ action: 'THEME', theme: $('bugTheme').value }); };
     $('roomCode').oninput = updateShareBox;
-
     $('btnCopyLink').onclick = async () => {
-      const code = $('roomCode').value.trim() || ('cuca-' + Math.random().toString(36).slice(2,7));
-      $('roomCode').value = code;
-      const url = buildShareUrl(code);
+      const url = buildShareUrl();
+      if (!url) return;
       try { await navigator.clipboard.writeText(url); $('shareLinkText').textContent = `Copiado: ${url}`; }
       catch { $('shareLinkText').textContent = url; }
     };
 
-    $('btnHost').onclick = () => {
-      const code = $('roomCode').value.trim() || ('cuca-' + Math.random().toString(36).slice(2,7));
-      $('roomCode').value = code;
-      if (typeof Peer === 'undefined') { $('connStatus').textContent = 'Sin PeerJS (Local)'; return; }
-      if (peer) peer.destroy();
-      isHost = true; seatLocked = true; $('seatSelect').value = '0';
-      peer = new Peer(code);
-      peer.on('open', id => { $('connStatus').textContent = `Host: ${id}`; updateShareBox(); renderAll(); });
-      peer.on('error', () => { $('connStatus').textContent = 'Error P2P'; });
-      peer.on('connection', bindConn);
-    };
-
-    $('btnJoin').onclick = () => {
-      const code = $('roomCode').value.trim();
-      if (!code || typeof Peer === 'undefined') return;
-      if (peer) peer.destroy();
-      isHost = false; seatLocked = true;
-      peer = new Peer();
-      peer.on('open', () => { const c = peer.connect(code); bindConn(c); updateShareBox(); });
-    };
-
+    try {
+      const savedUrl = localStorage.getItem(API_KEY);
+      if (savedUrl) $('apiUrl').value = savedUrl;
+      else if (SCRIPT_URL) $('apiUrl').value = SCRIPT_URL;
+    } catch {}
     const params = new URLSearchParams(window.location.search);
-    if (params.get('sala')) $('roomCode').value = params.get('sala');
-    if (params.get('asiento') !== null) {
-      const s = Number(params.get('asiento'));
-      if (s >= 0 && s <= 6) $('seatSelect').value = String(s);
-    }
-
-    state = loadState() || createGame(2);
+    if (params.get('sala')) $('roomCode').value = params.get('sala').toUpperCase();
     renderAll();
   </script>
 </body>
